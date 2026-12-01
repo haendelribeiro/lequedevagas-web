@@ -26,17 +26,21 @@ export default function BotaoDeApagar({
   const router = useRouter();
   const [estado, acaoDoForm] = useActionState(
     async (anterior: Estado) => {
-      if (limparSessaoAoConcluir) {
-        emitirSessaoSincronizada(null);
+      try {
+        const res = await acao(anterior);
+        if (res.ok) {
+          if (limparSessaoAoConcluir) {
+            emitirSessaoSincronizada(null);
+          }
+          router.refresh();
+        }
+        return res;
+      } catch (erro) {
+        if (limparSessaoAoConcluir) {
+          emitirSessaoSincronizada(null);
+        }
+        throw erro;
       }
-      const res = await acao(anterior);
-      if (!res.ok && limparSessaoAoConcluir) {
-        // Caso a exclusão da conta seja bloqueada (ex: 409), re-sincroniza o menu
-        router.refresh();
-      } else if (res.ok) {
-        router.refresh();
-      }
-      return res;
     },
     ESTADO_INICIAL,
   );

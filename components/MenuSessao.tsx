@@ -45,7 +45,16 @@ export default function MenuSessao() {
     };
   }, [pathname]);
 
-  if (!carregado || !quem) {
+  if (!carregado) {
+    return (
+      <div
+        aria-hidden="true"
+        className="h-8 w-28 rounded-lg bg-superficie motion-safe:animate-pulse"
+      />
+    );
+  }
+
+  if (!quem) {
     return (
       <div className="flex items-center gap-2 border-l border-borda pl-2 sm:pl-3">
         <NavLink href="/entrar">Entrar</NavLink>
@@ -81,9 +90,12 @@ export default function MenuSessao() {
         </div>
         <form
           action={async () => {
-            setQuem(null);
-            emitirSessaoSincronizada(null);
-            await sair();
+            try {
+              await sair();
+            } finally {
+              setQuem(null);
+              emitirSessaoSincronizada(null);
+            }
           }}
         >
           <button
