@@ -21,9 +21,12 @@ jobs:
           cache: 'npm'
 
       - name: Instalar Dependências
-        run: npm install
+        run: npm ci
 
-      - name: Executar Testes Automatizados (RBAC & Schemas Zod)
+      - name: Verificar TypeScript e ESLint
+        run: npx tsc --noEmit && npm run lint
+
+      - name: Executar Testes Automatizados
         run: npm run test
 
       - name: Compilar Projeto Next.js 16 (Turbopack)

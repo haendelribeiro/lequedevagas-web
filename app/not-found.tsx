@@ -2,15 +2,19 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-      <div className="text-6xl">404</div>
-      <h2 className="text-2xl font-bold text-white">Página ou Vaga não encontrada</h2>
-      <p className="text-sm text-[#B4AEC6]">A vaga pode ter sido preenchida ou o endereço inserido está incorreto.</p>
-      <Link 
+    <div className="flex flex-col items-center justify-center space-y-4 py-16 text-center">
+      <p className="m-0 text-5xl font-bold text-suave">404</p>
+      <h1 className="m-0 text-2xl font-bold text-principal">
+        Página ou vaga não encontrada
+      </h1>
+      <p className="m-0 max-w-md text-sm text-suave">
+        O conteúdo pode ter sido removido ou o endereço informado está incorreto.
+      </p>
+      <Link
         href="/vagas"
-        className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#F24487] to-[#7B4FD0] text-white font-semibold text-sm hover:opacity-90 transition-opacity"
+        className="rounded-xl bg-principal px-5 py-2.5 text-sm font-semibold text-fundo no-underline hover:opacity-90"
       >
-        Voltar para o Mural de Vagas
+        Voltar para o mural de vagas
       </Link>
     </div>
   );

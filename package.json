@@ -6,11 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint",
     "test": "node --experimental-strip-types --test tests/regras-e-validacoes.test.ts"
   },
   "dependencies": {
-    "@prisma/client": "^5.10.0",
     "next": "^16.0.0",
     "next-auth": "^5.0.0-beta.25",
     "react": "^19.0.0",
@@ -20,11 +19,12 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20.11.0",
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.17",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.3.8",
     "postcss": "^8.4.35",
-    "prisma": "^5.10.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.3.3"
   }

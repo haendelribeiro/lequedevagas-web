@@ -1,19 +1,20 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { buscarVagaPorId } from '@/data/vagas';
-import FormularioEditarVaga from './FormularioEditarVaga';
-import { obterSessaoAtual } from '@/lib/auth-session';
+import { notFound, redirect } from 'next/navigation';
+import { apagarVagaAction } from '@/app/actions/vagas';
+import BotaoDeApagar from '@/components/BotaoDeApagar';
+import FormularioDeVaga from '@/components/FormularioDeVaga';
+import SincronizarSessao from '@/components/SincronizarSessao';
+import { buscarVaga } from '@/lib/api';
 import { podeEditarVaga } from '@/lib/permissoes';
+import { usuarioAtual } from '@/lib/sessao';
 
 type Props = {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 };
 
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
-  const vaga = buscarVagaPorId(id);
+  const vaga = await buscarVaga(id);
   if (!vaga) return { title: 'Vaga não encontrada · Leque de Vagas' };
 
   return {
@@ -23,36 +24,56 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function EditarVagaPage({ params }: Props) {
   const { id } = await params;
-  const vaga = buscarVagaPorId(id);
+  const [vaga, quem] = await Promise.all([buscarVaga(id), usuarioAtual()]);
+
+  if (!quem) {
+    redirect('/entrar');
+  }
 
   if (!vaga) {
     notFound();
   }
 
-  const usuario = await obterSessaoAtual();
-  const autorizado = podeEditarVaga(vaga.empresaSlug, usuario);
+  const autorizado = podeEditarVaga(quem, vaga);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <Link href={`/vagas/${vaga.id}`} className="text-sm font-mono text-[#B4AEC6] hover:text-white flex items-center gap-1">
-        ← Cancelar e voltar para a vaga
+    <div className="mx-auto max-w-2xl space-y-6">
+      <SincronizarSessao quem={quem} />
+      <Link href={`/vagas/${vaga.id}`} className="inline-block text-sm text-suave hover:text-principal">
+        ← Voltar para a vaga
       </Link>
 
-      <div className="bg-[#1B1632] border border-white/10 p-6 md:p-8 rounded-3xl space-y-6">
+      <div className="space-y-6 rounded-2xl border border-borda bg-superficie p-6 sm:p-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">Editar Vaga</h1>
-          <p className="text-xs text-[#B4AEC6] mt-1">
-            Modifique as informações da oportunidade abaixo. As alterações serão salvas imediatamente.
+          <h1 className="m-0 text-2xl font-bold text-principal">Editar vaga</h1>
+          <p className="m-0 mt-1 text-sm text-suave">
+            Empresa: <strong className="text-principal">{vaga.empresa}</strong>
           </p>
         </div>
 
-        {!autorizado && usuario && (
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
-            ⚠️ <strong>Aviso de permissão:</strong> Você está conectado como <strong>{usuario.nome}</strong>. Apenas gestores da empresa <strong>{vaga.empresa}</strong> têm autorização de edição.
+        {autorizado ? (
+          <>
+            <FormularioDeVaga modo="editar" vaga={vaga} />
+
+            <div className="space-y-3 border-t border-borda pt-5">
+              <h2 className="m-0 text-base font-bold text-erro">Zona de perigo</h2>
+              <p className="m-0 text-xs text-suave">
+                Apagar a vaga remove também todas as candidaturas vinculadas a ela.
+              </p>
+              <BotaoDeApagar
+                acao={apagarVagaAction.bind(null, vaga.id)}
+                pergunta={`Tem certeza que deseja apagar a vaga "${vaga.titulo}"? Esta ação não pode ser desfeita.`}
+                enviando="Apagando…"
+              >
+                Apagar vaga
+              </BotaoDeApagar>
+            </div>
+          </>
+        ) : (
+          <div className="rounded-xl border border-erro bg-fundo p-4 text-sm text-erro">
+            Você não tem permissão para editar ou apagar esta vaga. Apenas a conta que a publicou pode alterá-la.
           </div>
         )}
-
-        <FormularioEditarVaga vaga={vaga} />
       </div>
     </div>
   );

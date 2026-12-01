@@ -4,14 +4,16 @@ export const metadata = {
 
 export default function TermosPage() {
   return (
-    <div className="max-w-3xl mx-auto bg-[#1B1632] border border-white/10 p-8 rounded-3xl space-y-4">
-      <h1 className="text-2xl font-bold text-white border-b border-white/10 pb-3">Termos de Uso</h1>
-      <p className="text-sm text-[#B4AEC6] leading-relaxed">
-        Bem-vindo ao Leque de Vagas. Ao utilizar nossa plataforma, você concorda que as oportunidades divulgadas visam facilitar o acesso de profissionais em transição de carreira ao mercado de trabalho em tecnologia.
+    <article className="mx-auto max-w-3xl space-y-4 rounded-2xl border border-borda bg-superficie p-6 sm:p-8">
+      <h1 className="m-0 border-b border-borda pb-3 text-2xl font-bold text-principal">
+        Termos de Uso
+      </h1>
+      <p className="text-sm leading-relaxed text-suave">
+        O Leque de Vagas conecta pessoas em início ou transição de carreira a empresas parceiras de tecnologia.
       </p>
-      <p className="text-sm text-[#B4AEC6] leading-relaxed">
-        Todas as vagas cadastradas passam por moderação prévia para assegurar que não haja requisitos incompatíveis com o nível de entrada (Júnior/Estágio).
+      <p className="text-sm leading-relaxed text-suave">
+        As informações das vagas publicadas são de responsabilidade exclusiva das empresas anunciantes, devendo respeitar critérios reais para posições de entrada.
       </p>
-    </div>
+    </article>
   );
 }

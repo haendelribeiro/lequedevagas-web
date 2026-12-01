@@ -1,25 +1,73 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #08070E;
-  --surface: #1B1632;
-  --surface-2: #221C3E;
-  --text: #F3F0FA;
-  --text-muted: #B4AEC6;
-  --pink: #F24487;
-  --purple: #7B4FD0;
-  --green: #5fd08a;
+@theme {
+  --color-fundo: #ffffff;
+  --color-superficie: #f4f4f5;
+  --color-borda: #e4e4e7;
+  --color-borda-campo: #71717a;
+  --color-principal: #18181b;
+  --color-suave: #52525b;
+  --color-sucesso: #166534;
+  --color-sucesso-fundo: #dcfce7;
+  --color-erro: #be123c;
+  --color-foco: #6d28d9;
 }
 
-body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
 
-a {
-  transition: all 0.2s ease-in-out;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-fundo: #09090b;
+      --color-superficie: #18181b;
+      --color-borda: #27272a;
+      --color-borda-campo: #71717a;
+      --color-principal: #fafafa;
+      --color-suave: #a1a1aa;
+      --color-sucesso: #bbf7d0;
+      --color-sucesso-fundo: #14532d;
+      --color-erro: #fda4af;
+      --color-foco: #a78bfa;
+    }
+  }
+
+  body {
+    background-color: var(--color-fundo);
+    color: var(--color-principal);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: --spacing(4);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    margin-block: --spacing(6) --spacing(2);
+  }
+
+  p {
+    margin-block: --spacing(3);
+  }
+
+  main a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+  }
 }

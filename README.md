@@ -1,161 +1,90 @@
-# 💼 Leque de Vagas — Plataforma de Vagas Tech para Migração de Carreira
+# Leque de Vagas · equipe lequedevagas-web
 
-> **Disciplina:** Tecnologias para Frontend Avançado (Next.js 16 App Router) — 2026.2  
-> **Professor(a):** Nicoly Almeida (NickDev / Um Leque de Tecnologia)  
-> **Repositório Oficial:** [github.com/haendelribeiro/lequedevagas-web](https://github.com/haendelribeiro/lequedevagas-web)  
-> **Execução Local:** `http://localhost:3000` (Next.js 16 + Turbopack)  
-> **Status:** 100% Concluído · 11 Testes Unitários Aprovados · CI/CD Ativo  
+Um mural de vagas de entrada em tecnologia. Empresas publicam vagas; quem está
+migrando de carreira filtra as que aceitam iniciante e se candidata ali mesmo.
+Projeto do curso Introdução ao Next.js (NickDev, 2026.2).
 
----
+- **No ar:** https://lequedevagas-web.vercel.app
+- **Os dados:** a API do Leque de Vagas, no endereço da equipe `lequedevagas-web`
+  (`https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/lequedevagas-web`).
+  A documentação está em https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/docs
 
-## 🧭 1. Visão Geral e Proposta de Valor
+## A equipe
 
-### O Problema do Mundo Real
-No mercado de tecnologia, um dos maiores desafios para quem está iniciando ou migrando de carreira é encontrar oportunidades reais de entrada. A imensa maioria das vagas rotuladas como "Júnior" exige requisitos irreais (3 a 4 anos de experiência, dezenas de bibliotecas e testes avançados).
+Projeto conduzido em dupla com responsabilidade compartilhada pelas 4 frentes definidas no contrato do curso:
 
-### A Solução: Leque de Vagas
-O **Leque de Vagas** é uma plataforma desenvolvida para conectar novos talentos a empresas inclusivas. A aplicação permite:
-* Filtrar com 1 clique oportunidades que aceitam iniciantes e transição de carreira.
-* Conhecer a cultura e localização das empresas recrutadoras com navegação dinâmica.
-* Enviar candidaturas com validação server-side estrita via Zod.
-* Painel administrativo exclusivo para empresas gerenciarem suas vagas e candidaturas recebidas.
+| Pessoa | Frente | O que carrega |
+| --- | --- | --- |
+| Haendel Ribeiro | 1 · Vaga e 4 · Busca e números | publicar, editar, arquivar, desarquivar, apagar vaga; mural, filtros na URL via `searchParams`, números via `GET /numeros` |
+| Artur Trajano | 2 · Empresa e 3 · Pessoa e candidatura | perfil e edição da empresa, painel de gestão; entrar, `/cadastro`, candidatura na vaga, desistir e apagar conta |
 
----
+## Rodar na sua máquina
 
-## 👥 2. Contrato da Equipe & Divisão das 4 Frentes
-
-A arquitetura do sistema foi estruturada em **4 frentes autônomas de desenvolvimento**, permitindo evolução paralela e modular:
-
-| Frente | Responsabilidade Principal | Telas & Rotas Sob Sua Guarda | Destaque Técnico |
-| :--- | :--- | :--- | :--- |
-| **Frente 1: Vaga** | CRUD completo de vagas e detalhes | `data/vagas.ts`, `/vagas/[id]`, `/vagas/nova`, `/vagas/[id]/editar` | Server Actions (`"use server"`), validação Zod e `revalidatePath()` |
-| **Frente 2: Empresa** | Perfil institucional e governança | `data/empresas.ts`, `/empresas/[slug]`, `/painel` | Abas dinâmicas via `searchParams` e métricas de candidaturas em tempo real |
-| **Frente 3: Pessoa & Candidatura** | Candidatura, Auth e RBAC | `app/actions/candidaturas.ts`, `/entrar`, `lib/permissoes.ts`, `lib/auth-session.ts` | Controle de acesso por papel (`candidata` vs `empresa`) e cookies HTTP-Only |
-| **Frente 4: Busca & Números** | Performance de busca e estatísticas | `MuralDeVagas`, `PaginacaoVagas`, `EstatisticasMercado`, `BotaoFavorito` | Single Source of Truth na URL (`searchParams`), paginação e gráfico de mercado |
-
----
-
-## 🏛️ 3. Arquitetura Técnica & Decisões Justificadas
-
-### 1. Server Components (RSC) por Padrão
-* **Decisão:** Todas as páginas utilizam o modelo de **React Server Components (RSC)**, isolando a diretiva `'use client'` estritamente nas folhas da árvore (botões e formulários interativos).
-* **Justificativa:** Reduz o bundle JavaScript entregue ao cliente, otimiza os índices de *Core Web Vitals* e viabiliza renderização direta para indexação imediata de SEO.
-
-### 2. Server Actions com Validação Obrigatória via Zod
-* **Decisão:** As mutações de dados (criação, edição e exclusão de vagas, além de candidaturas) utilizam **Server Actions** nativas integradas ao hook `useActionState` do React 19.
-* **Justificativa:** A validação com **Zod** no servidor protege a aplicação contra payloads maliciosos ou incompletos, garantindo type-safety em tempo de execução.
-
-### 3. Filtros e Paginação Sincronizados na URL (`searchParams`)
-* **Decisão:** Os parâmetros de busca, filtros de área, senioridade, flag de iniciante e paginação são lidos diretamente da URL.
-* **Justificativa:** Funciona como fonte única da verdade (*Single Source of Truth*), permitindo compartilhamento de links pré-filtrados e preservação do histórico de navegação.
-
-### 4. Streaming SSR com Skeleton UI (`app/loading.tsx`)
-* **Decisão:** Implementação de layout skeleton pulsante (`animate-pulse`) imitando os cards de vagas.
-* **Justificativa:** Melhora a percepção de performance do usuário (*Perceived Performance*) durante o carregamento assíncrono dos dados.
-
-### 5. SEO Técnico Automatizado
-* **Decisão:** Criação das rotas nativas `app/sitemap.ts` e `app/robots.ts`, aliadas à Metadata API dinâmica (`generateMetadata`).
-* **Justificativa:** Geração dinâmica do `sitemap.xml` para indexação de todas as vagas e empresas no Google.
-
----
-
-## 📁 4. Estrutura de Arquivos e Pastas
-
-```text
-lequedevagas-web/
-├── .github/
-│   └── workflows/ci.yml         # Pipeline de CI/CD para validação automática
-├── app/
-│   ├── (institucional)/         # Route Group: termos e privacidade
-│   ├── actions/                 # Server Actions ("use server"): vagas, candidaturas, auth
-│   ├── empresas/[slug]/         # Perfil institucional com abas dinâmicas
-│   ├── entrar/                  # Autenticação e alternância de perfis RBAC
-│   ├── painel/                  # Dashboard de gestão da empresa com exclusão de vagas
-│   ├── vagas/                   # Mural, paginação, filtros, estatísticas e favoritos
-│   │   ├── [id]/editar/         # Edição de vagas existentes
-│   │   └── [id]/                # Detalhes da vaga e formulário de candidatura
-│   ├── error.tsx                # Error boundary do cliente com botão reset
-│   ├── globals.css              # Design system com Tailwind CSS v4
-│   ├── layout.tsx               # RootLayout com navegação e estado de sessão
-│   ├── loading.tsx              # Skeleton UI com animação pulsante
-│   ├── not-found.tsx            # Página 404 customizada
-│   ├── page.tsx                 # Landing page (Home)
-│   ├── robots.ts                # Metadata route: robots.txt
-│   └── sitemap.ts               # Metadata route: sitemap.xml
-├── data/                        # Repositórios de vagas, empresas e candidaturas
-├── lib/                         # Schemas Zod, regras RBAC e sessões por cookies
-├── prisma/schema.prisma         # Modelagem relacional do banco de dados
-└── tests/                       # 11 Testes unitários automatizados com node:test
-```
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-* **Framework:** Next.js 16 (App Router + Turbopack)
-* **Linguagem:** TypeScript 5
-* **Estilização:** Tailwind CSS v4 & PostCSS
-* **Validação de Schemas:** Zod
-* **Persistência & Modelagem:** Prisma ORM
-* **Autenticação & Sessão:** Cookies HTTP-Only com RBAC
-* **Testes Automatizados:** Test Runner Nativo do Node.js (`node:test`)
-* **CI/CD:** GitHub Actions
-
----
-
-## 🚀 Como Rodar o Projeto Localmente
+Precisa do Node 20 ou mais novo.
 
 ```bash
-# 1. Clonar o repositório
-git clone https://github.com/haendelribeiro/lequedevagas-web.git
-
-# 2. Entrar na pasta do projeto
-cd lequedevagas-web
-
-# 3. Instalar as dependências
-npm install
-
-# 4. Executar os testes automatizados (11 testes)
-npm run test
-
-# 5. Iniciar o servidor de desenvolvimento
+npm ci
+cp .env.example .env.local   # e preencha o AUTH_SECRET
 npm run dev
-
-# 6. Compilar para produção (Next.js 16 + Turbopack)
-npm run build
 ```
 
-Abra [http://localhost:3000](http://localhost:3000) no seu navegador para ver a aplicação em execução.
+Gere o `AUTH_SECRET` com:
 
----
-
-## 🧪 Testes Automatizados e CI/CD
-
-O projeto conta com **11 testes unitários** automatizados cobrindo as regras de negócio:
 ```bash
-▶ RBAC - Permissões de Usuário
-  ✔ Visitante não pode publicar vagas
-  ✔ Candidata não pode publicar vagas
-  ✔ Empresa pode publicar vagas
-  ✔ Empresa só pode editar vagas do seu próprio slug
-  ✔ Candidata pode enviar candidatura
-✔ RBAC - Permissões de Usuário (5/5)
-
-▶ Validações de Schemas com Zod
-  ✔ novaVagaSchema rejeita título curto ou área inválida
-  ✔ novaVagaSchema aceita dados válidos
-  ✔ candidaturaSchema valida email e URL de LinkedIn
-  ✔ loginSchema valida email e senha mínima de 6 caracteres
-✔ Validações de Schemas com Zod (4/4)
-
-ℹ tests 11 | pass 11 | fail 0 (100% de sucesso)
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
----
+Ele não vai para o Git; na Vercel, fica em `Settings → Environment Variables`.
+O endereço da API não é segredo e fica diretamente em `lib/api.ts`, mantendo os mesmos endpoints entre desenvolvimento local e produção.
 
-## 👥 Autores & Contribuidores
+Para testar entrando diretamente no `/entrar`, use as contas de exemplo da API (senha `leque1234`):
+- `ana@exemplo.com` (empresa **Aurora Tech**) e `bruno@exemplo.com` (empresa **Nuvem Rosa**) publicam e gerenciam vagas e perfis.
+- `carla@exemplo.com` atua como **candidata**.
+- Ou crie uma nova conta de candidata em `/cadastro`.
 
-* **Haendel Ribeiro** — *Desenvolvedor e Arquiteto de Software* — [@haendelribeiro](https://github.com/haendelribeiro)
-* **Artur Trajano** — *Desenvolvedor Full Stack & Colaborador* — [@TrajanoMedeiros](https://github.com/TrajanoMedeiros)
+## O design do projeto
 
-Desenvolvido em equipe como projeto prático da disciplina **Tecnologias para Frontend Avançado (2026.2)** sob orientação da professora **Nicoly Almeida (NickDev)**.
+As cores moram em `app/globals.css`, dentro de `@theme`, com nome semântico ligado à função na interface (claro e escuro via `prefers-color-scheme: dark`). Nenhum componente HTML usa cor fixa à mão:
+
+| token | para que serve | claro | escuro |
+| --- | --- | --- | --- |
+| `fundo` | o fundo da página | `#ffffff` | `#09090b` |
+| `superficie` | cartão, campo, esqueleto | `#f4f4f5` | `#18181b` |
+| `borda` | a borda que só separa | `#e4e4e7` | `#27272a` |
+| `borda-campo` | a borda que precisa ser vista (contraste mínimo 3:1) | `#71717a` | `#71717a` |
+| `principal` | o texto e ações primárias | `#18181b` | `#fafafa` |
+| `suave` | o texto secundário | `#52525b` | `#a1a1aa` |
+| `sucesso` | texto de destaque positivo ("aceita iniciante", "salvo") | `#166534` | `#bbf7d0` |
+| `sucesso-fundo` | fundo do selo/aviso de sucesso | `#dcfce7` | `#14532d` |
+| `erro` | erro de campo, botão perigo | `#be123c` | `#fda4af` |
+| `foco` | o anel de foco (`:focus-visible`) | `#6d28d9` | `#a78bfa` |
+
+## As regras de negócio
+
+As regras de quem pode fazer o quê ficam centralizadas em `lib/permissoes.ts`. A interface usa essas funções para decidir o que exibir, e todas as Server Actions executam as mesmas funções novamente no servidor antes de chamar a API, pois a API não realiza autenticação por token:
+
+- **Cadastro (`/cadastro`):** envia apenas `nome`, `email` e `senha` para `POST /pessoas`. O campo `papel` nunca é enviado nem lido do formulário, então toda conta criada nasce sempre como `candidata`.
+- **Publicação de vaga (`/vagas/nova`):** só conta com `papel === "empresa"` publica, usando `empresaSlug` e `autorId` extraídos da sessão autenticada (nunca do formulário).
+- **Edição, arquivamento e exclusão de vaga:** apenas a conta dona (`vaga.autorId === quem.id`) edita texto (`PUT /vagas/{id}`), arquiva/desarquiva (`PATCH /vagas/{id}`) ou apaga (`DELETE /vagas/{id}`). Vaga arquivada não aparece no mural nem nos números e bloqueia novas candidaturas.
+- **Perfil da empresa (`/empresas/[slug]/editar`):** apenas quem representa a empresa (`quem.empresaSlug === slug`) edita nome, site e descrição, mantendo o `slug` fixo.
+- **Candidatura e desistência:** apenas `candidata` envia candidatura, e `nome`, `email` e `pessoaId` vêm diretamente da sessão. Só a própria pessoa candidata desiste de sua candidatura (`candidatura.pessoaId === quem.id`).
+- **Exclusão de conta:** `apagarConta` usa unicamente o `id` da sessão atual e respeita o bloqueio `409` da API quando uma conta de empresa ainda possui vagas publicadas.
+
+## Decisões
+
+1. **Cliente único da API no servidor (`lib/api.ts`) com `ler()` e `gravar()` + `updateTag()`.** Descartamos manter arquivos estáticos locais em `data/*.ts` e removemos o Prisma por completo após o feedback do Checkpoint 1, garantindo leitura em cache (`revalidate: 60` + `tags`), leitura sempre fresca da sessão em `buscarPessoa` (`cache: "no-store"`) e expiração imediata pós-mutação via `updateTag`.
+2. **Auth.js v5 (`auth.ts` + `proxy.ts`) guardando apenas o `id` no token JWT.** Em vez de armazenar `papel` ou `empresaSlug` no cookie (o que deixaria permissões desatualizadas), o crachá guarda somente `sub` (`id`), e `usuarioAtual()` em `lib/sessao.ts` consulta `GET /pessoas/{id}` com `React.cache()` para conferir o papel atualizado em cada requisição.
+3. **Rotas públicas estáticas (`○` / `●`) separadas da camada de sessão no cliente (`MenuSessao` e `VagaSessaoPainel`).** Evitamos chamar `cookies()` diretamente no `RootLayout` e nas páginas de detalhe estáticas para preservar o pré-render estático (`/`, `/empresas`, `/entrar`, `/cadastro`) e SSG (`/vagas/[id]`, `/empresas/[slug]`), mantendo a verificação de sessão via `/api/sessao` e reforçando 100% da segurança no `proxy.ts` e nas Server Actions.
+4. **Acessibilidade orientada a atributos `aria-*` sem cores fixas.** Adotamos tokens `@theme` no Tailwind 4 CSS e componentes base (`Botao`, `Campo`, `AreaDeTexto`, `Selecionar`), utilizando `aria-pressed`, `aria-expanded`, `aria-selected` e `aria-invalid` em vez de classes condicionais ad-hoc.
+
+## O que quebrou no caminho
+
+- **Vagas vindas de arquivo local no Checkpoint 1:** Na avaliação parcial, `data/*.ts` impedia testar revalidação HTTP real. Migramos todas as leituras e gravações para `lib/api.ts` conectado à API da disciplina e removemos `prisma` e `data/`.
+- **Type narrowing em `podeCandidatar`:** Quando `podeCandidatar` retornava `quem is Quem`, o compilador TypeScript estreitava o ramo negativo de contas de empresa para `never` na página de detalhe da vaga. Ajustamos o predicado para `quem is Quem & { papel: "candidata" }`.
+- **Erro do ESLint 9 (`react-hooks/set-state-in-effect`) nos favoritos:** Ler `localStorage` diretamente em `useEffect` gerava erro de renderização em cascata no plugin React 19 do ESLint. Substituímos pelo hook `useFavoritos` baseado em `useSyncExternalStore`.
+- **Invalidação visual do menu ao sair da Home (`/`):** Como `signOut({ redirectTo: "/" })` não alterava o `pathname` quando acionado a partir da raiz, o cabeçalho client não recarregava a sessão. Passamos a limpar o estado local antes da action `sair()` e sincronizar na troca de rotas.
+
+## O que ficou de fora
+
+- **Busca externa de vagas de terceiros, envio de currículo em PDF e chat entre candidata e recrutamento:** ficaram fora de propósito conforme definido no escopo do projeto para manter o foco nos fluxos essenciais de entrada em tecnologia.
+- **Cadastro público de novas empresas por formulário:** conforme especificação da API e das regras de negócio, `/cadastro` cria apenas contas de `candidata`.

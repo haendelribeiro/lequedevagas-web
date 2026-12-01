@@ -1,118 +1,139 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { podePublicarVaga, podeEditarVaga, podeSeCandidatar } from '../lib/permissoes.ts';
-import type { UsuarioSessao } from '../lib/permissoes.ts';
-import { novaVagaSchema, candidaturaSchema, loginSchema } from '../lib/zod-schemas.ts';
+import {
+  podeArquivar,
+  podeCandidatar,
+  podeDesistir,
+  podeEditarEmpresa,
+  podeEditarVaga,
+  podePublicar,
+} from '../lib/permissoes.ts';
+import type { Quem } from '../lib/sessao.ts';
+import {
+  EsquemaDaEmpresa,
+  EsquemaDaVaga,
+  EsquemaDoCadastro,
+  EsquemaDoLogin,
+} from '../lib/esquemas.ts';
 
-test('RBAC - Permissões de Usuário', async (t) => {
-  await t.test('Visitante não pode publicar vagas', () => {
-    assert.equal(podePublicarVaga(null), false);
-    assert.equal(podePublicarVaga(undefined), false);
+const candidata: Quem = {
+  id: 'cand-1',
+  nome: 'Carla Candidata',
+  email: 'carla@exemplo.com',
+  papel: 'candidata',
+  empresaSlug: null,
+};
+
+const anaEmpresa: Quem = {
+  id: 'emp-1',
+  nome: 'Ana Souza',
+  email: 'ana@exemplo.com',
+  papel: 'empresa',
+  empresaSlug: 'aurora-tech',
+};
+
+const brunoEmpresa: Quem = {
+  id: 'emp-2',
+  nome: 'Bruno Lima',
+  email: 'bruno@exemplo.com',
+  papel: 'empresa',
+  empresaSlug: 'nuvem-rosa',
+};
+
+test('Permissões RBAC e regras de negócio', async (t) => {
+  await t.test('Visitante não pode publicar, editar, candidatar nem desistir', () => {
+    assert.equal(podePublicar(null), false);
+    assert.equal(podeCandidatar(null), false);
+    assert.equal(podeEditarEmpresa(null, 'aurora-tech'), false);
+    assert.equal(podeEditarVaga(null, { autorId: 'emp-1' }), false);
+    assert.equal(podeDesistir(null, { pessoaId: 'cand-1' }), false);
   });
 
-  await t.test('Candidata não pode publicar vagas', () => {
-    const candidata: UsuarioSessao = {
-      id: '1',
-      nome: 'Maria',
-      email: 'maria@email.com',
-      papel: 'candidata'
-    };
-    assert.equal(podePublicarVaga(candidata), false);
+  await t.test('Apenas conta de empresa publica e edita seu próprio perfil', () => {
+    assert.equal(podePublicar(candidata), false);
+    assert.equal(podePublicar(anaEmpresa), true);
+    assert.equal(podeEditarEmpresa(anaEmpresa, 'aurora-tech'), true);
+    assert.equal(podeEditarEmpresa(anaEmpresa, 'nuvem-rosa'), false);
   });
 
-  await t.test('Empresa pode publicar vagas', () => {
-    const empresa: UsuarioSessao = {
-      id: '2',
-      nome: 'Aurora Tech',
-      email: 'recrutamento@aurora.com',
-      papel: 'empresa',
-      empresaSlug: 'aurora-tech'
-    };
-    assert.equal(podePublicarVaga(empresa), true);
+  await t.test('Apenas a autora da vaga edita ou arquiva', () => {
+    assert.equal(podeArquivar(anaEmpresa, { autorId: 'emp-1' }), true);
+    assert.equal(podeEditarVaga(brunoEmpresa, { autorId: 'emp-1' }), false);
+    assert.equal(podeArquivar(anaEmpresa, { autorId: null }), false);
   });
 
-  await t.test('Empresa só pode editar vagas do seu próprio slug', () => {
-    const empresa: UsuarioSessao = {
-      id: '2',
-      nome: 'Aurora Tech',
-      email: 'recrutamento@aurora.com',
-      papel: 'empresa',
-      empresaSlug: 'aurora-tech'
-    };
-    assert.equal(podeEditarVaga('aurora-tech', empresa), true);
-    assert.equal(podeEditarVaga('apex-sistemas', empresa), false);
-  });
-
-  await t.test('Candidata pode enviar candidatura', () => {
-    const candidata: UsuarioSessao = {
-      id: '1',
-      nome: 'Maria',
-      email: 'maria@email.com',
-      papel: 'candidata'
-    };
-    assert.equal(podeSeCandidatar(candidata), true);
-    assert.equal(podeSeCandidatar(null), true); // Visitantes também
+  await t.test('Apenas candidata se candidata e desiste das próprias candidaturas', () => {
+    assert.equal(podeCandidatar(candidata), true);
+    assert.equal(podeCandidatar(anaEmpresa), false);
+    assert.equal(podeDesistir(candidata, { pessoaId: 'cand-1' }), true);
+    assert.equal(podeDesistir(candidata, { pessoaId: 'outra' }), false);
   });
 });
 
-test('Validações de Schemas com Zod', async (t) => {
-  await t.test('novaVagaSchema rejeita título curto ou área inválida', () => {
-    const vagaInvalida = {
+test('Validações Zod alinhadas à API', async (t) => {
+  await t.test('EsquemaDaVaga valida limites de título e descrição', () => {
+    const invalida = EsquemaDaVaga.safeParse({
       titulo: 'Dev',
-      empresa: 'Tech',
-      empresaSlug: 'tech',
-      area: 'Invalida',
-      senioridade: 'Júnior',
-      local: 'Remoto',
-      aceitaIniciante: true,
-      descricao: 'Curta'
-    };
-
-    const resultado = novaVagaSchema.safeParse(vagaInvalida);
-    assert.equal(resultado.success, false);
-  });
-
-  await t.test('novaVagaSchema aceita dados válidos', () => {
-    const vagaValida = {
-      titulo: 'Desenvolvedor Frontend Júnior',
-      empresa: 'Aurora Tech',
-      empresaSlug: 'aurora-tech',
       area: 'Front-end',
       senioridade: 'Júnior',
       local: 'Remoto',
       aceitaIniciante: true,
-      descricao: 'Vaga focada em Next.js e TypeScript com mentoria contínua para iniciantes.'
-    };
+      descricao: 'Curta',
+    });
+    assert.equal(invalida.success, false);
 
-    const resultado = novaVagaSchema.safeParse(vagaValida);
-    assert.equal(resultado.success, true);
+    const valida = EsquemaDaVaga.safeParse({
+      titulo: 'Pessoa Desenvolvedora Front-end Júnior',
+      area: 'Front-end',
+      senioridade: 'Júnior',
+      local: 'Remoto',
+      aceitaIniciante: true,
+      descricao: 'Atuação em aplicações Next.js com mentoria para iniciantes.',
+    });
+    assert.equal(valida.success, true);
   });
 
-  await t.test('candidaturaSchema valida email e URL de LinkedIn', () => {
-    const dadosInvalidos = {
-      nome: 'Al',
-      email: 'email-invalido',
-      linkedin: 'nao-e-url',
-      apresentacao: 'Oi'
-    };
-    const resInvalido = candidaturaSchema.safeParse(dadosInvalidos);
-    assert.equal(resInvalido.success, false);
+  await t.test('EsquemaDaEmpresa exige site com https://', () => {
+    const http = EsquemaDaEmpresa.safeParse({
+      nome: 'Aurora Tech',
+      site: 'http://aurora.tech',
+      sobre: 'Empresa de tecnologia acolhedora para iniciantes.',
+    });
+    assert.equal(http.success, false);
 
-    const dadosValidos = {
-      nome: 'Alexandre Souza',
-      email: 'alexandre@email.com',
-      linkedin: 'https://linkedin.com/in/alexandresouza',
-      apresentacao: 'Tenho muita vontade de aprender e construir produtos inovadores.'
-    };
-    const resValido = candidaturaSchema.safeParse(dadosValidos);
-    assert.equal(resValido.success, true);
+    const https = EsquemaDaEmpresa.safeParse({
+      nome: 'Aurora Tech',
+      site: 'https://aurora.tech',
+      sobre: 'Empresa de tecnologia acolhedora para iniciantes.',
+    });
+    assert.equal(https.success, true);
   });
 
-  await t.test('loginSchema valida email e senha mínima de 6 caracteres', () => {
-    const res = loginSchema.safeParse({ email: 'teste@email.com', senha: '123456', papel: 'candidata' });
-    assert.equal(res.success, true);
+  await t.test('EsquemaDoCadastro exige nome >= 3 e senha >= 8', () => {
+    assert.equal(
+      EsquemaDoCadastro.safeParse({
+        nome: 'Ana',
+        email: 'ana@exemplo.com',
+        senha: '123',
+      }).success,
+      false,
+    );
+    const validacao = EsquemaDoCadastro.safeParse({
+      nome: 'Ana Maria',
+      email: 'ana@exemplo.com',
+      senha: 'leque1234',
+      papel: 'empresa',
+    });
+    assert.equal(validacao.success, true);
+    if (validacao.success) {
+      assert.equal('papel' in validacao.data, false);
+    }
+  });
 
-    const resCurto = loginSchema.safeParse({ email: 'teste@email.com', senha: '123', papel: 'candidata' });
-    assert.equal(resCurto.success, false);
+  await t.test('EsquemaDoLogin valida e-mail e senha', () => {
+    assert.equal(
+      EsquemaDoLogin.safeParse({ email: 'carla@exemplo.com', senha: 'leque1234' }).success,
+      true,
+    );
   });
 });

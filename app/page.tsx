@@ -1,55 +1,65 @@
 import Link from 'next/link';
+import { buscarNumeros } from '@/lib/api';
 
-export default function HomePage() {
+export default async function HomePage() {
+  const numeros = await buscarNumeros();
+
   return (
-    <div className="flex flex-col items-center text-center py-12 md:py-20 gap-8">
-      <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#F24487]/30 bg-[#F24487]/10 text-[#E88BB8] text-sm font-medium">
-        <span>✨ Projeto da Turma 2026.2</span>
-        <span>•</span>
-        <span>NickDev / Um Leque de Tecnologia</span>
-      </div>
+    <div className="space-y-12 py-6 md:py-12">
+      <section className="mx-auto max-w-3xl space-y-6 text-center">
+        <p className="m-0 inline-block rounded-full border border-borda bg-superficie px-4 py-1 text-xs font-medium text-suave">
+          Plataforma de vagas de tech para quem está migrando de carreira
+        </p>
 
-      <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight max-w-3xl leading-tight">
-        Vagas de tecnologia de entrada <span className="bg-gradient-to-r from-[#F24487] via-[#E73982] to-[#7B4FD0] bg-clip-text text-transparent">sem requisitos absurdos</span>
-      </h1>
+        <h1 className="m-0 text-3xl font-extrabold tracking-tight text-principal sm:text-5xl">
+          Oportunidades de entrada em tecnologia sem requisitos irreais
+        </h1>
 
-      <p className="text-lg md:text-xl text-[#B4AEC6] max-w-2xl leading-relaxed">
-        Chega de procurar vaga de "Júnior" que exige 3 anos de experiência. O Leque de Vagas filtra apenas as oportunidades reais para quem está migrando de carreira.
-      </p>
+        <p className="mx-auto max-w-2xl text-base leading-relaxed text-suave sm:text-lg">
+          Filtre com um clique vagas que aceitam iniciantes, conheça as empresas recrutadoras e acompanhe suas candidaturas em um só lugar.
+        </p>
 
-      <div className="flex flex-wrap gap-4 justify-center">
-        <Link 
-          href="/vagas" 
-          className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#F24487] to-[#7B4FD0] text-white font-bold text-lg hover:shadow-xl hover:shadow-[#F24487]/30 hover:-translate-y-0.5 transition-all"
-        >
-          🔍 Explorar Mural de Vagas
-        </Link>
-        <Link 
-          href="/vagas/nova" 
-          className="px-8 py-3.5 rounded-full border border-white/20 bg-white/5 text-white font-semibold text-lg hover:bg-white/10 transition-all"
-        >
-          📢 Sou Empresa / Publicar
-        </Link>
-      </div>
-
-      {/* Destaques de Funcionalidades */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl mt-12 text-left">
-        <div className="p-6 rounded-2xl bg-[#1B1632] border border-white/10">
-          <div className="text-3xl mb-3">🎯</div>
-          <h3 className="text-lg font-bold text-white mb-2">Filtro Aceita Iniciante</h3>
-          <p className="text-sm text-[#B4AEC6]">Veja com um clique apenas as empresas receptivas a pessoas em transição de carreira.</p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href="/vagas"
+            className="rounded-xl bg-principal px-6 py-3 text-sm font-semibold text-fundo no-underline hover:opacity-90"
+          >
+            Explorar mural de vagas ({numeros.total})
+          </Link>
+          <Link
+            href="/empresas"
+            className="rounded-xl border border-borda-campo bg-fundo px-6 py-3 text-sm font-semibold text-principal no-underline hover:bg-superficie"
+          >
+            Ver empresas parceiras
+          </Link>
         </div>
-        <div className="p-6 rounded-2xl bg-[#1B1632] border border-white/10">
-          <div className="text-3xl mb-3">⚡</div>
-          <h3 className="text-lg font-bold text-white mb-2">Busca Instantânea</h3>
-          <p className="text-sm text-[#B4AEC6]">Filtros sincronizados na URL via Server Components e searchParams sem recarregar a tela.</p>
+      </section>
+
+      <section aria-label="Resumo da plataforma" className="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-borda bg-superficie p-6">
+          <p className="m-0 text-xs font-medium uppercase text-suave">Vagas abertas</p>
+          <p className="m-0 mt-1 text-3xl font-bold text-principal">{numeros.total}</p>
+          <p className="m-0 mt-2 text-sm text-suave">
+            Atualizadas em tempo real pela API oficial do Leque de Vagas.
+          </p>
         </div>
-        <div className="p-6 rounded-2xl bg-[#1B1632] border border-white/10">
-          <div className="text-3xl mb-3">🛡️</div>
-          <h3 className="text-lg font-bold text-white mb-2">Empresas Verificadas</h3>
-          <p className="text-sm text-[#B4AEC6]">Saiba exatamente o perfil da empresa recrutadora antes de enviar a sua candidatura.</p>
+
+        <div className="rounded-2xl border border-borda bg-superficie p-6">
+          <p className="m-0 text-xs font-medium uppercase text-suave">Aceitam iniciantes</p>
+          <p className="m-0 mt-1 text-3xl font-bold text-sucesso">{numeros.aceitamIniciante}</p>
+          <p className="m-0 mt-2 text-sm text-suave">
+            Filtro compartilhável na URL para quem está começando na área.
+          </p>
         </div>
-      </div>
+
+        <div className="rounded-2xl border border-borda bg-superficie p-6">
+          <p className="m-0 text-xs font-medium uppercase text-suave">Transparência total</p>
+          <p className="m-0 mt-1 text-3xl font-bold text-principal">3 perfis</p>
+          <p className="m-0 mt-2 text-sm text-suave">
+            Fluxo dedicado para visitantes, pessoas candidatas e empresas parceiras.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

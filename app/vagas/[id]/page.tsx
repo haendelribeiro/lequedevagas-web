@@ -1,21 +1,28 @@
-import { buscarVagaPorId } from '@/data/vagas';
-import { empresasIniciais } from '@/data/empresas';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import FormularioCandidatura from './FormularioCandidatura';
-import BotaoFavorito from '../BotaoFavorito';
-import BotaoCompartilhar from '../BotaoCompartilhar';
-import CalculadorMatch from './CalculadorMatch';
+import BotaoCompartilhar from '@/components/BotaoCompartilhar';
+import BotaoFavorito from '@/components/BotaoFavorito';
+import DescricaoDaVaga from '@/components/DescricaoDaVaga';
+import {
+  AcoesDonaDaVaga,
+  ListaCandidaturasDona,
+  PainelCandidaturaVaga,
+  VagaContextoProvider,
+} from '@/components/VagaSessaoPainel';
+import { buscarEmpresa, buscarVaga, listarVagas } from '@/lib/api';
 
 type Props = {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 };
+
+export async function generateStaticParams() {
+  const vagas = await listarVagas({ porPagina: 40 });
+  return vagas.map((vaga) => ({ id: vaga.id }));
+}
 
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
-  const vaga = buscarVagaPorId(id);
+  const vaga = await buscarVaga(id);
   if (!vaga) return { title: 'Vaga não encontrada · Leque de Vagas' };
 
   return {
@@ -26,115 +33,105 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function DetalheVagaPage({ params }: Props) {
   const { id } = await params;
-  const vaga = buscarVagaPorId(id);
+  const vaga = await buscarVaga(id);
 
   if (!vaga) {
     notFound();
   }
 
-  const empresa = empresasIniciais.find(e => e.slug === vaga.empresaSlug);
+  const empresa = await buscarEmpresa(vaga.empresaSlug);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Botão Voltar */}
-      <Link href="/vagas" className="text-sm font-mono text-[#B4AEC6] hover:text-white flex items-center gap-1">
+    <VagaContextoProvider vagaId={vaga.id}>
+      <div className="mx-auto max-w-4xl space-y-6">
+      <Link href="/vagas" className="inline-block text-sm text-suave hover:text-principal">
         ← Voltar ao mural de vagas
       </Link>
 
-      {/* Header da Vaga */}
-      <div className="bg-[#1B1632] border border-white/10 p-6 md:p-8 rounded-3xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">{empresa?.logo || '🏢'}</span>
-            <div>
-              <Link href={`/empresas/${vaga.empresaSlug}`} className="text-sm font-mono text-[#A98CE0] hover:underline">
-                {vaga.empresa}
-              </Link>
-              <p className="text-xs text-[#8B84A0]">{empresa?.localizacao}</p>
-            </div>
-          </div>
+      {vaga.arquivada && (
+        <div
+          role="status"
+          className="rounded-xl border border-borda-campo bg-superficie p-4 text-sm text-principal"
+        >
+          Esta vaga está <strong>arquivada</strong>. Ela não aparece no mural público e não aceita novas candidaturas.
+        </div>
+      )}
 
-          <div className="flex items-center gap-2">
+      <div className="space-y-4 rounded-2xl border border-borda bg-superficie p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href={`/empresas/${vaga.empresaSlug}`}
+            className="text-sm font-semibold text-principal"
+          >
+            {vaga.empresa}
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-2">
             {vaga.aceitaIniciante && (
-              <span className="px-3 py-1 rounded-full bg-[#5fd08a]/10 text-[#5fd08a] border border-[#5fd08a]/30 text-xs font-mono font-semibold">
-                🌱 Aceita Transição / Iniciantes
+              <span className="rounded-full bg-sucesso-fundo px-3 py-1 text-xs font-medium text-sucesso">
+                Aceita iniciante
               </span>
             )}
-            <Link 
-              href={`/vagas/${vaga.id}/editar`}
-              className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-[#B4AEC6] hover:text-white font-mono"
-            >
-              ✏️ Editar Vaga
-            </Link>
             <BotaoCompartilhar vagaId={vaga.id} titulo={vaga.titulo} empresa={vaga.empresa} />
-            <BotaoFavorito vagaId={vaga.id} />
+            <BotaoFavorito vagaId={vaga.id} titulo={vaga.titulo} />
+            <AcoesDonaDaVaga vagaId={vaga.id} arquivada={vaga.arquivada} />
           </div>
         </div>
 
-        <h1 className="text-2xl md:text-4xl font-extrabold text-white">
+        <h1 className="m-0 text-2xl font-bold text-principal sm:text-3xl">
           {vaga.titulo}
         </h1>
 
-        <div className="flex flex-wrap gap-2 text-xs font-mono">
-          <span className="bg-[#08070E] px-3 py-1.5 rounded-lg border border-white/10 text-white">
-            📍 Local: {vaga.local}
+        <div className="flex flex-wrap gap-2 text-xs text-suave">
+          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-principal">
+            Local: {vaga.local}
           </span>
-          <span className="bg-[#08070E] px-3 py-1.5 rounded-lg border border-white/10 text-white">
-            🏷️ Área: {vaga.area}
+          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-principal">
+            Área: {vaga.area}
           </span>
-          <span className="bg-[#08070E] px-3 py-1.5 rounded-lg border border-white/10 text-white">
-            🎓 Nível: {vaga.senioridade}
+          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-principal">
+            Senioridade: {vaga.senioridade}
           </span>
-          {vaga.salario && (
-            <span className="bg-[#5fd08a]/10 border border-[#5fd08a]/30 px-3 py-1.5 rounded-lg text-[#5fd08a] font-bold">
-              💰 Remuneração: {vaga.salario} ({vaga.regime || 'CLT'})
-            </span>
-          )}
-          <span className="bg-[#08070E] px-3 py-1.5 rounded-lg border border-white/10 text-[#8B84A0]">
-            📅 Publicada em: {vaga.publicadaEm}
+          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-suave">
+            Publicada em {new Date(vaga.publicadaEm).toLocaleDateString('pt-BR')}
           </span>
         </div>
       </div>
 
-      {/* Grid Principal: Descrição da Vaga + Form de Candidatura */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Descrição Detalhada */}
-        <div className="lg:col-span-2 bg-[#1B1632] border border-white/10 p-6 rounded-3xl space-y-4">
-          <h2 className="text-xl font-bold text-white border-b border-white/10 pb-3">Sobre a Vaga</h2>
-          <div className="text-sm text-[#B4AEC6] leading-relaxed whitespace-pre-line">
-            {vaga.descricao}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="space-y-6 rounded-2xl border border-borda bg-superficie p-6 lg:col-span-2">
+          <div>
+            <h2 className="m-0 border-b border-borda pb-2 text-lg font-bold text-principal">
+              Sobre a vaga
+            </h2>
+            <div className="pt-3">
+              <DescricaoDaVaga texto={vaga.descricao} />
+            </div>
           </div>
 
           {empresa && (
-            <div className="mt-8 pt-6 border-t border-white/10 space-y-2">
-              <h3 className="text-md font-bold text-white">Sobre a empresa ({empresa.nome})</h3>
-              <p className="text-xs text-[#B4AEC6]">{empresa.sobre}</p>
-              <a 
-                href={empresa.site} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-xs text-[#F24487] hover:underline inline-block pt-1"
-              >
-                Visitar site oficial →
-              </a>
+            <div className="space-y-2 border-t border-borda pt-5">
+              <h2 className="m-0 text-base font-bold text-principal">
+                Sobre a {empresa.nome}
+              </h2>
+              <p className="m-0 text-sm leading-relaxed text-suave">{empresa.sobre}</p>
+              <p className="m-0 pt-1 text-sm">
+                <Link href={`/empresas/${empresa.slug}`} className="font-medium text-principal">
+                  Ver perfil completo e vagas da empresa →
+                </Link>
+              </p>
             </div>
           )}
+
+          <ListaCandidaturasDona />
         </div>
 
-        {/* Formulário de Candidatura (Frente 3) & Medidor de Afinidade */}
-        <div className="space-y-6 h-fit">
-          <CalculadorMatch 
-            titulo={vaga.titulo} 
-            tags={vaga.tags} 
-            aceitaIniciante={vaga.aceitaIniciante} 
-          />
-
-          <div className="bg-[#1B1632] border border-white/10 p-6 rounded-3xl space-y-4">
-            <h2 className="text-xl font-bold text-white border-b border-white/10 pb-3">Candidatar-se</h2>
-            <FormularioCandidatura vagaId={vaga.id} />
-          </div>
-        </div>
+        <aside className="rounded-2xl border border-borda bg-superficie p-6">
+          <h2 className="m-0 mb-4 text-lg font-bold text-principal">Candidatura</h2>
+          <PainelCandidaturaVaga vagaId={vaga.id} arquivada={vaga.arquivada} />
+        </aside>
       </div>
-    </div>
+      </div>
+    </VagaContextoProvider>
   );
 }

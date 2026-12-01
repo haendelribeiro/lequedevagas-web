@@ -1,25 +1,38 @@
-export type PapelUsuario = 'candidata' | 'empresa' | 'visitante';
+import type { Quem } from '@/lib/sessao';
 
-export type UsuarioSessao = {
-  id: string;
-  nome: string;
-  email: string;
-  papel: PapelUsuario;
-  empresaSlug?: string;
-};
-
-export function podePublicarVaga(usuario?: UsuarioSessao | null): boolean {
-  if (!usuario) return false;
-  return usuario.papel === 'empresa';
+export function podePublicar(
+  quem: Quem | null,
+): quem is Quem & { empresaSlug: string } {
+  return quem?.papel === 'empresa' && typeof quem.empresaSlug === 'string';
 }
 
-export function podeEditarVaga(vagaEmpresaSlug: string, usuario?: UsuarioSessao | null): boolean {
-  if (!usuario) return false;
-  if (usuario.papel !== 'empresa') return false;
-  return usuario.empresaSlug === vagaEmpresaSlug;
+export function podeEditarEmpresa(quem: Quem | null, slug: string): boolean {
+  return quem?.papel === 'empresa' && quem.empresaSlug === slug;
 }
 
-export function podeSeCandidatar(usuario?: UsuarioSessao | null): boolean {
-  if (!usuario) return true; // Visitantes podem ver o formulário
-  return usuario.papel === 'candidata';
+export function podeCandidatar(
+  quem: Quem | null,
+): quem is Quem & { papel: 'candidata' } {
+  return quem?.papel === 'candidata';
+}
+
+export function podeArquivar(
+  quem: Quem | null,
+  vaga: { autorId: string | null },
+): boolean {
+  return quem !== null && vaga.autorId === quem.id;
+}
+
+export function podeEditarVaga(
+  quem: Quem | null,
+  vaga: { autorId: string | null },
+): boolean {
+  return podeArquivar(quem, vaga);
+}
+
+export function podeDesistir(
+  quem: Quem | null,
+  candidatura: { pessoaId: string | null },
+): boolean {
+  return quem !== null && candidatura.pessoaId === quem.id;
 }

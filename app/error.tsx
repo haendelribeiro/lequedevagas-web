@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Botao from '@/components/ui/Botao';
 
 export default function Error({
   error,
@@ -14,16 +15,14 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-      <div className="text-5xl">⚠️</div>
-      <h2 className="text-2xl font-bold text-white">Ops! Algo deu errado ao carregar esta página.</h2>
-      <p className="text-sm text-[#B4AEC6] max-w-md">Não se preocupe, nosso sistema já registrou a ocorrência.</p>
-      <button
-        onClick={() => reset()}
-        className="px-6 py-2.5 rounded-full bg-[#F24487] text-white font-semibold text-sm hover:bg-[#E73982] transition-colors"
-      >
-        Tentar novamente
-      </button>
+    <div className="flex flex-col items-center justify-center space-y-4 py-16 text-center">
+      <h1 className="m-0 text-2xl font-bold text-principal">
+        Não foi possível carregar esta página agora
+      </h1>
+      <p className="m-0 max-w-md text-sm text-suave">
+        O serviço de dados respondeu com erro temporário. Tente novamente em instantes.
+      </p>
+      <Botao onClick={() => reset()}>Tentar novamente</Botao>
     </div>
   );
 }

@@ -1,38 +1,54 @@
 import Link from 'next/link';
-import FormularioNovaVaga from './FormularioNovaVaga';
-import { obterSessaoAtual } from '@/lib/auth-session';
-import { podePublicarVaga } from '@/lib/permissoes';
+import { redirect } from 'next/navigation';
+import FormularioDeVaga from '@/components/FormularioDeVaga';
+import SincronizarSessao from '@/components/SincronizarSessao';
+import { podePublicar } from '@/lib/permissoes';
+import { usuarioAtual } from '@/lib/sessao';
 
 export const metadata = {
-  title: 'Publicar Nova Vaga · Leque de Vagas',
+  title: 'Publicar nova vaga · Leque de Vagas',
 };
 
 export default async function NovaVagaPage() {
-  const usuario = await obterSessaoAtual();
-  const autorizado = podePublicarVaga(usuario);
+  const quem = await usuarioAtual();
+
+  if (!quem) {
+    redirect('/entrar');
+  }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <Link href="/vagas" className="text-sm font-mono text-[#B4AEC6] hover:text-white flex items-center gap-1">
-        ← Voltar ao mural
+    <div className="mx-auto max-w-2xl space-y-6">
+      <SincronizarSessao quem={quem} />
+      <Link href="/painel" className="inline-block text-sm text-suave hover:text-principal">
+        ← Voltar ao painel
       </Link>
 
-      <div className="bg-[#1B1632] border border-white/10 p-6 md:p-8 rounded-3xl space-y-6">
+      <div className="space-y-6 rounded-2xl border border-borda bg-superficie p-6 sm:p-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">Publicar Nova Vaga de Tecnologia</h1>
-          <p className="text-xs text-[#B4AEC6] mt-1">
-            Preencha os dados abaixo. Lembre-se: o foco da plataforma são vagas para quem está migrando de carreira.
-          </p>
+          <h1 className="m-0 text-2xl font-bold text-principal">Publicar nova vaga</h1>
+          {podePublicar(quem) ? (
+            <p className="m-0 mt-1 text-sm text-suave">
+              A vaga será publicada automaticamente pela empresa{' '}
+              <strong className="text-principal">{quem.empresaSlug}</strong>.
+            </p>
+          ) : (
+            <p className="m-0 mt-1 text-sm text-erro">
+              Sua conta atual ({quem.papel}) não tem permissão para publicar vagas.
+            </p>
+          )}
         </div>
 
-        {/* Alerta de Perfil / RBAC */}
-        {!autorizado && usuario && (
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
-            ⚠️ <strong>Modo Demonstração:</strong> Você está conectado como <strong>{usuario.nome}</strong> ({usuario.papel}). Para publicar vagas oficiais como empresa recrutadora, alterne sua conta em <Link href="/entrar" className="underline font-bold">Acessar Conta</Link>.
+        {podePublicar(quem) ? (
+          <FormularioDeVaga modo="criar" />
+        ) : (
+          <div className="rounded-xl border border-erro bg-fundo p-4 text-sm text-erro">
+            Apenas contas do tipo <strong>empresa</strong> podem publicar novas vagas.{' '}
+            <Link href="/vagas" className="font-semibold text-principal">
+              Voltar ao mural
+            </Link>
+            .
           </div>
         )}
-
-        <FormularioNovaVaga />
       </div>
     </div>
   );

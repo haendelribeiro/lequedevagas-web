@@ -1,158 +1,212 @@
 'use server';
 
-import { novaVagaSchema } from '@/lib/zod-schemas';
-import { adicionarVaga, atualizarVaga, buscarVagaPorId, removerVaga } from '@/data/vagas';
-import { revalidatePath } from 'next/cache';
+import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { obterSessaoAtual } from '@/lib/auth-session';
-import { podeEditarVaga, podePublicarVaga } from '@/lib/permissoes';
+import {
+  apagarVaga,
+  arquivarVaga,
+  buscarVaga,
+  desarquivarVaga,
+  guardarVaga,
+  trocarVaga,
+} from '@/lib/api';
+import { EsquemaDaVaga } from '@/lib/esquemas';
+import { porCampo, valoresDe } from '@/lib/formulario';
+import { podeArquivar, podeEditarVaga, podePublicar } from '@/lib/permissoes';
+import { usuarioAtual } from '@/lib/sessao';
+import type { Estado } from '@/lib/tipos';
 
-export type ActionState = {
-  success?: boolean;
-  errors?: Record<string, string[]>;
-  mensagemGeral?: string;
-  vagaId?: string;
-};
+export async function publicarVaga(
+  _estadoAnterior: Estado,
+  dados: FormData,
+): Promise<Estado> {
+  const quem = await usuarioAtual();
+  const valores = valoresDe(dados);
 
-export async function publicarVagaAction(
-  _prevState: ActionState | null,
-  formData: FormData
-): Promise<ActionState> {
-  const usuario = await obterSessaoAtual();
-
-  // Verificação de permissão RBAC (se houver sessão)
-  if (usuario && !podePublicarVaga(usuario)) {
+  if (!podePublicar(quem)) {
     return {
-      success: false,
-      mensagemGeral: 'Apenas contas do tipo Empresa têm permissão para publicar vagas.'
+      ok: false,
+      erros: {},
+      valores,
+      mensagem: 'Apenas contas de empresa podem publicar vagas.',
     };
   }
 
-  const rawData = {
-    titulo: formData.get('titulo') as string,
-    empresa: formData.get('empresa') as string,
-    empresaSlug: formData.get('empresaSlug') as string,
-    area: formData.get('area') as string,
-    senioridade: formData.get('senioridade') as string,
-    local: formData.get('local') as string,
-    aceitaIniciante: formData.get('aceitaIniciante') === 'on',
-    descricao: formData.get('descricao') as string,
-  };
-
-  const validacao = novaVagaSchema.safeParse(rawData);
-
-  if (!validacao.success) {
-    return {
-      success: false,
-      errors: validacao.error.flatten().fieldErrors,
-      mensagemGeral: 'Por favor, corrija os erros nos campos indicados.'
-    };
-  }
-
-  const novaVaga = adicionarVaga({
-    titulo: validacao.data.titulo,
-    empresa: validacao.data.empresa,
-    empresaSlug: validacao.data.empresaSlug,
-    area: validacao.data.area,
-    senioridade: validacao.data.senioridade,
-    local: validacao.data.local,
-    aceitaIniciante: validacao.data.aceitaIniciante,
-    descricao: validacao.data.descricao,
+  const analise = EsquemaDaVaga.safeParse({
+    titulo: dados.get('titulo'),
+    area: dados.get('area'),
+    senioridade: dados.get('senioridade'),
+    local: dados.get('local'),
+    aceitaIniciante: dados.get('aceitaIniciante') === 'on',
+    descricao: dados.get('descricao'),
   });
 
-  revalidatePath('/vagas');
-  revalidatePath(`/empresas/${novaVaga.empresaSlug}`);
-  revalidatePath('/painel');
+  if (!analise.success) {
+    return {
+      ok: false,
+      erros: porCampo(analise.error),
+      valores,
+      mensagem: 'Corrija os campos destacados antes de continuar.',
+    };
+  }
 
-  redirect(`/vagas/${novaVaga.id}`);
+  const res = await guardarVaga({
+    ...analise.data,
+    empresaSlug: quem.empresaSlug,
+    autorId: quem.id,
+  });
+
+  if (!res.ok) {
+    return {
+      ok: false,
+      erros: res.erros,
+      valores,
+      mensagem: res.mensagem,
+    };
+  }
+
+  updateTag('vagas');
+  redirect(`/vagas/${res.dado.id}`);
 }
 
-export async function editarVagaAction(
+export async function editarVaga(
   vagaId: string,
-  _prevState: ActionState | null,
-  formData: FormData
-): Promise<ActionState> {
-  const vagaExistente = buscarVagaPorId(vagaId);
+  _estadoAnterior: Estado,
+  dados: FormData,
+): Promise<Estado> {
+  const quem = await usuarioAtual();
+  const valores = valoresDe(dados);
+  const vagaExistente = await buscarVaga(vagaId);
+
   if (!vagaExistente) {
     return {
-      success: false,
-      mensagemGeral: 'Vaga não encontrada para edição.'
+      ok: false,
+      erros: {},
+      valores,
+      mensagem: 'Vaga não encontrada para edição.',
     };
   }
 
-  const usuario = await obterSessaoAtual();
-  if (usuario && !podeEditarVaga(vagaExistente.empresaSlug, usuario)) {
+  if (!podeEditarVaga(quem, vagaExistente)) {
     return {
-      success: false,
-      mensagemGeral: 'Você não tem permissão para editar as vagas desta empresa.'
+      ok: false,
+      erros: {},
+      valores,
+      mensagem: 'Você não tem permissão para editar esta vaga.',
     };
   }
 
-  const rawData = {
-    titulo: formData.get('titulo') as string,
-    empresa: formData.get('empresa') as string,
-    empresaSlug: formData.get('empresaSlug') as string,
-    area: formData.get('area') as string,
-    senioridade: formData.get('senioridade') as string,
-    local: formData.get('local') as string,
-    aceitaIniciante: formData.get('aceitaIniciante') === 'on',
-    descricao: formData.get('descricao') as string,
-  };
-
-  const validacao = novaVagaSchema.safeParse(rawData);
-
-  if (!validacao.success) {
-    return {
-      success: false,
-      errors: validacao.error.flatten().fieldErrors,
-      mensagemGeral: 'Por favor, corrija os erros nos campos indicados.'
-    };
-  }
-
-  atualizarVaga(vagaId, {
-    titulo: validacao.data.titulo,
-    empresa: validacao.data.empresa,
-    empresaSlug: validacao.data.empresaSlug,
-    area: validacao.data.area,
-    senioridade: validacao.data.senioridade,
-    local: validacao.data.local,
-    aceitaIniciante: validacao.data.aceitaIniciante,
-    descricao: validacao.data.descricao,
+  const analise = EsquemaDaVaga.safeParse({
+    titulo: dados.get('titulo'),
+    area: dados.get('area'),
+    senioridade: dados.get('senioridade'),
+    local: dados.get('local'),
+    aceitaIniciante: dados.get('aceitaIniciante') === 'on',
+    descricao: dados.get('descricao'),
   });
 
-  revalidatePath('/vagas');
-  revalidatePath(`/vagas/${vagaId}`);
-  revalidatePath(`/empresas/${validacao.data.empresaSlug}`);
-  revalidatePath('/painel');
+  if (!analise.success) {
+    return {
+      ok: false,
+      erros: porCampo(analise.error),
+      valores,
+      mensagem: 'Corrija os campos destacados antes de salvar.',
+    };
+  }
 
+  const res = await trocarVaga(vagaId, {
+    ...analise.data,
+    empresaSlug: vagaExistente.empresaSlug,
+  });
+
+  if (!res.ok) {
+    return {
+      ok: false,
+      erros: res.erros,
+      valores,
+      mensagem: res.mensagem,
+    };
+  }
+
+  updateTag('vagas');
   redirect(`/vagas/${vagaId}`);
 }
 
-export async function deletarVagaAction(vagaId: string): Promise<ActionState> {
-  const vagaExistente = buscarVagaPorId(vagaId);
-  if (!vagaExistente) {
+export async function arquivarVagaAction(vagaId: string): Promise<Estado> {
+  const quem = await usuarioAtual();
+  const vaga = await buscarVaga(vagaId);
+
+  if (!vaga) {
+    return { ok: false, erros: {}, valores: {}, mensagem: 'Vaga não encontrada.' };
+  }
+
+  if (!podeArquivar(quem, vaga)) {
     return {
-      success: false,
-      mensagemGeral: 'Vaga não encontrada.'
+      ok: false,
+      erros: {},
+      valores: {},
+      mensagem: 'Apenas quem publicou pode arquivar esta vaga.',
     };
   }
 
-  const usuario = await obterSessaoAtual();
-  if (usuario && !podeEditarVaga(vagaExistente.empresaSlug, usuario)) {
+  const res = await arquivarVaga(vagaId);
+  if (!res.ok) {
+    return { ok: false, erros: {}, valores: {}, mensagem: res.mensagem };
+  }
+
+  updateTag('vagas');
+  return { ok: true, erros: {}, valores: {}, mensagem: 'Vaga arquivada.' };
+}
+
+export async function desarquivarVagaAction(vagaId: string): Promise<Estado> {
+  const quem = await usuarioAtual();
+  const vaga = await buscarVaga(vagaId);
+
+  if (!vaga) {
+    return { ok: false, erros: {}, valores: {}, mensagem: 'Vaga não encontrada.' };
+  }
+
+  if (!podeArquivar(quem, vaga)) {
     return {
-      success: false,
-      mensagemGeral: 'Você não tem permissão para excluir vagas desta empresa.'
+      ok: false,
+      erros: {},
+      valores: {},
+      mensagem: 'Apenas quem publicou pode desarquivar esta vaga.',
     };
   }
 
-  removerVaga(vagaId);
+  const res = await desarquivarVaga(vagaId);
+  if (!res.ok) {
+    return { ok: false, erros: {}, valores: {}, mensagem: res.mensagem };
+  }
 
-  revalidatePath('/vagas');
-  revalidatePath('/painel');
-  revalidatePath(`/empresas/${vagaExistente.empresaSlug}`);
+  updateTag('vagas');
+  return { ok: true, erros: {}, valores: {}, mensagem: 'Vaga reaberta no mural.' };
+}
 
-  return {
-    success: true,
-    mensagemGeral: `A vaga "${vagaExistente.titulo}" foi encerrada e removida com sucesso.`
-  };
+export async function apagarVagaAction(vagaId: string): Promise<Estado> {
+  const quem = await usuarioAtual();
+  const vaga = await buscarVaga(vagaId);
+
+  if (!vaga) {
+    return { ok: false, erros: {}, valores: {}, mensagem: 'Vaga não encontrada.' };
+  }
+
+  if (!podeEditarVaga(quem, vaga)) {
+    return {
+      ok: false,
+      erros: {},
+      valores: {},
+      mensagem: 'Apenas quem publicou pode apagar esta vaga.',
+    };
+  }
+
+  const res = await apagarVaga(vagaId);
+  if (!res.ok) {
+    return { ok: false, erros: {}, valores: {}, mensagem: res.mensagem };
+  }
+
+  updateTag('vagas');
+  updateTag('candidaturas');
+  redirect('/painel');
 }
