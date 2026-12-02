@@ -138,20 +138,20 @@ export function PainelCandidaturaVaga({
 
   if (!contexto?.quem) {
     return (
-      <div className="space-y-3 text-sm text-suave">
-        <p className="m-0">
+      <div className="flex flex-col gap-4 text-sm text-suave">
+        <p className="leading-relaxed">
           Entre com sua conta de candidata ou crie uma conta gratuita para se candidatar a esta vaga.
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <Link
             href="/entrar"
-            className="rounded-lg bg-principal px-4 py-2 text-xs font-semibold text-fundo no-underline hover:opacity-90"
+            className="rounded-lg bg-acao px-4 py-2 text-xs font-semibold text-sobre-acao no-underline shadow-xs hover:opacity-90"
           >
             Entrar
           </Link>
           <Link
             href="/cadastro"
-            className="rounded-lg border border-borda-campo px-4 py-2 text-xs font-semibold text-principal no-underline hover:bg-fundo"
+            className="rounded-lg border border-borda-campo bg-campo px-4 py-2 text-xs font-semibold text-principal no-underline hover:bg-superficie-hover"
           >
             Criar conta
           </Link>
@@ -162,7 +162,7 @@ export function PainelCandidaturaVaga({
 
   if (!contexto.candidata) {
     return (
-      <p className="m-0 text-sm text-suave">
+      <p className="text-sm leading-relaxed text-suave">
         Você está conectado com uma conta de <strong>empresa</strong> ({contexto.quem.nome}). Apenas contas de candidata podem enviar candidaturas.
       </p>
     );
@@ -170,11 +170,11 @@ export function PainelCandidaturaVaga({
 
   if (contexto.jaCandidatada) {
     return (
-      <div className="space-y-3 rounded-xl border border-borda bg-sucesso-fundo p-4 text-sucesso">
-        <p className="m-0 text-sm font-semibold">Você já se candidatou a esta vaga.</p>
-        <p className="m-0 text-xs">
+      <div className="flex flex-col gap-2 rounded-xl border border-borda bg-sucesso-fundo p-4 text-sucesso">
+        <p className="text-sm font-semibold">Você já se candidatou a esta vaga.</p>
+        <p className="text-xs">
           Acompanhe ou gerencie suas candidaturas em{' '}
-          <Link href="/painel" className="font-semibold text-sucesso">
+          <Link href="/painel" className="font-semibold text-sucesso underline">
             Meu painel
           </Link>
           .

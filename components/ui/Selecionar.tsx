@@ -29,7 +29,7 @@ export default function Selecionar({
         id={id}
         aria-invalid={erro ? true : undefined}
         aria-describedby={erro ? idDoErro : undefined}
-        className={`w-full rounded-lg border border-borda-campo bg-superficie px-3 py-2.5 text-sm text-principal aria-[invalid=true]:border-erro ${className}`}
+        className={`h-10 w-full rounded-lg border border-borda-campo bg-campo px-3 text-sm text-principal transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20 aria-[invalid=true]:border-erro ${className}`}
         {...resto}
       >
         {children}

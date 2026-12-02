@@ -17,8 +17,8 @@ export default function NavLink({ href, children, className = '' }: Props) {
     <Link
       href={href}
       aria-current={ativo ? 'page' : undefined}
-      className={`rounded-lg px-2.5 py-1.5 text-sm no-underline transition-colors aria-[current=page]:bg-superficie aria-[current=page]:font-semibold aria-[current=page]:text-principal hover:text-principal ${
-        ativo ? 'text-principal' : 'text-suave'
+      className={`rounded-lg px-2.5 py-1.5 text-sm font-medium no-underline transition-colors aria-[current=page]:bg-destaque-fundo aria-[current=page]:font-semibold aria-[current=page]:text-destaque hover:bg-superficie-hover hover:text-principal ${
+        ativo ? 'text-destaque' : 'text-suave'
       } ${className}`}
     >
       {children}

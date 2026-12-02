@@ -95,7 +95,7 @@ export default async function MuralDeVagasPage({ searchParams }: Props) {
           {podePublicar(quem) && (
             <Link
               href="/vagas/nova"
-              className="rounded-lg bg-destaque px-4 py-2 text-xs font-semibold text-sobre-destaque no-underline hover:opacity-90 sm:text-sm"
+              className="rounded-lg bg-acao px-4 py-2 text-xs font-semibold text-sobre-acao no-underline shadow-xs hover:opacity-90 sm:text-sm"
             >
               + Publicar vaga
             </Link>
@@ -107,6 +107,7 @@ export default async function MuralDeVagasPage({ searchParams }: Props) {
         numeros={numeros}
         areaSelecionada={area}
         senioridadeSelecionada={senioridade}
+        modo="compacto"
       />
 
       <Suspense

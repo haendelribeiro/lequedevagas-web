@@ -1,5 +1,6 @@
 'use client';
 
+import { IconeEstrela } from '@/components/Icones';
 import { useFavoritos } from '@/lib/favoritos';
 
 type Props = {
@@ -17,9 +18,9 @@ export default function BotaoFavorito({ vagaId, titulo }: Props) {
       onClick={() => alternar(vagaId)}
       aria-pressed={salvo}
       aria-label={salvo ? `Remover ${titulo} das vagas salvas` : `Salvar ${titulo}`}
-      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-borda bg-fundo text-sm text-suave transition-colors hover:border-borda-campo aria-pressed:border-principal aria-pressed:bg-principal aria-pressed:text-fundo"
+      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-borda bg-campo text-suave transition-colors hover:border-borda-campo hover:text-principal aria-pressed:border-acao aria-pressed:bg-acao aria-pressed:text-sobre-acao"
     >
-      <span aria-hidden="true">{salvo ? '★' : '☆'}</span>
+      <IconeEstrela preenchida={salvo} tamanho={14} />
     </button>
   );
 }

@@ -65,13 +65,13 @@ export default async function PainelPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/vagas/nova"
-              className="rounded-lg bg-principal px-4 py-2 text-xs font-semibold text-fundo no-underline hover:opacity-90"
+              className="rounded-lg bg-acao px-4 py-2 text-xs font-semibold text-sobre-acao no-underline shadow-xs hover:opacity-90"
             >
               + Publicar vaga
             </Link>
             <Link
               href={`/empresas/${quem.empresaSlug}/editar`}
-              className="rounded-lg border border-borda-campo bg-fundo px-4 py-2 text-xs font-semibold text-principal no-underline hover:bg-superficie"
+              className="rounded-lg border border-borda-campo bg-campo px-4 py-2 text-xs font-semibold text-principal no-underline hover:bg-superficie-hover"
             >
               Editar perfil da empresa
             </Link>
@@ -245,7 +245,7 @@ export default async function PainelPage() {
           <ModalVagasSalvas todasVagas={vagasAbertas} />
           <Link
             href="/vagas"
-            className="rounded-lg bg-destaque px-4 py-2 text-xs font-semibold text-sobre-destaque no-underline hover:opacity-90"
+            className="rounded-lg bg-acao px-4 py-2 text-xs font-semibold text-sobre-acao no-underline shadow-xs hover:opacity-90"
           >
             Explorar vagas
           </Link>

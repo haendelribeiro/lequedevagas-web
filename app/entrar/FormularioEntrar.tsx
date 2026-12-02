@@ -11,9 +11,9 @@ import type { Quem } from '@/lib/sessao';
 import { ESTADO_INICIAL, type Estado } from '@/lib/tipos';
 
 const CONTAS_EXEMPLO = [
-  { label: 'Ana (Aurora Tech · Empresa)', email: 'ana@exemplo.com' },
-  { label: 'Bruno (Nuvem Rosa · Empresa)', email: 'bruno@exemplo.com' },
-  { label: 'Carla (Candidata)', email: 'carla@exemplo.com' },
+  { nome: 'Ana · Aurora Tech', perfil: 'Empresa', email: 'ana@exemplo.com' },
+  { nome: 'Bruno · Nuvem Rosa', perfil: 'Empresa', email: 'bruno@exemplo.com' },
+  { nome: 'Carla · Candidata', perfil: 'Candidata', email: 'carla@exemplo.com' },
 ] as const;
 
 export default function FormularioEntrar() {
@@ -55,7 +55,7 @@ export default function FormularioEntrar() {
         <div className="flex flex-col gap-2 pt-2">
           <Link
             href="/painel"
-            className="rounded-lg bg-principal px-4 py-2 text-sm font-semibold text-fundo no-underline hover:opacity-90"
+            className="rounded-lg bg-acao px-4 py-2 text-sm font-semibold text-sobre-acao no-underline shadow-xs hover:opacity-90"
           >
             Ir para o painel
           </Link>
@@ -76,21 +76,34 @@ export default function FormularioEntrar() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2 rounded-xl border border-borda bg-fundo p-4 text-left">
-        <p className="m-0 text-xs font-semibold uppercase text-suave">
-          Contas de exemplo da API (senha: leque1234)
+      <div className="space-y-2.5 rounded-xl border border-borda bg-campo p-4 text-left">
+        <p className="text-xs font-semibold uppercase tracking-wide text-suave">
+          Contas de exemplo (senha: <span className="font-mono text-principal">leque1234</span>)
         </p>
         <div className="flex flex-col gap-2">
           {CONTAS_EXEMPLO.map((conta) => (
-            <Botao
+            <button
               key={conta.email}
-              variante="secundario"
+              type="button"
               onClick={() => preencherConta(conta.email)}
-              className="w-full justify-between text-xs"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-borda bg-superficie px-3 py-2 text-left text-xs transition-colors hover:border-borda-campo hover:bg-superficie-hover"
             >
-              <span>{conta.label}</span>
-              <span className="text-suave">Preencher</span>
-            </Botao>
+              <span className="flex items-center gap-2 min-w-0">
+                <span
+                  className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                    conta.perfil === 'Empresa'
+                      ? 'bg-destaque-fundo text-destaque'
+                      : 'bg-sucesso-fundo text-sucesso'
+                  }`}
+                >
+                  {conta.perfil}
+                </span>
+                <span className="truncate font-semibold text-principal">{conta.nome}</span>
+              </span>
+              <span className="shrink-0 rounded border border-borda bg-campo px-2 py-0.5 text-[11px] font-medium text-suave">
+                Preencher
+              </span>
+            </button>
           ))}
         </div>
       </div>

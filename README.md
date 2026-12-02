@@ -49,21 +49,27 @@ As cores moram em `app/globals.css`, dentro de `@theme`, com nome semântico lig
 | token | para que serve | claro | escuro |
 | --- | --- | --- | --- |
 | `fundo` | o fundo da página | `#ffffff` | `#09090b` |
-| `superficie` | cartão, campo, esqueleto | `#f4f4f5` | `#18181b` |
-| `borda` | a borda que só separa | `#e4e4e7` | `#27272a` |
-| `borda-campo` | a borda que precisa ser vista (contraste mínimo 3:1) | `#71717a` | `#71717a` |
-| `principal` | o texto e ações primárias | `#18181b` | `#fafafa` |
-| `suave` | o texto secundário | `#52525b` | `#a1a1aa` |
+| `superficie` | cartão e bloco estrutural | `#f8fafc` | `#131317` |
+| `superficie-hover` | realce ao passar o cursor sobre superfícies | `#f1f5f9` | `#1c1c22` |
+| `campo` | interior elevado de inputs e selects | `#ffffff` | `#09090b` |
+| `borda` | a borda que só separa | `#e2e8f0` | `#27272a` |
+| `borda-campo` | a borda que precisa ser vista (contraste mínimo 3:1) | `#64748b` | `#71717a` |
+| `principal` | texto e títulos primários | `#0f172a` | `#fafafa` |
+| `suave` | texto secundário | `#475569` | `#a1a1aa` |
+| `acao` | preenchimento sólido dos botões de ação primários | `#5b21b6` | `#6d28d9` |
+| `sobre-acao` | texto de alto contraste sobre botões `acao` | `#ffffff` | `#ffffff` |
 | `sucesso` | texto de destaque positivo ("aceita iniciante", "salvo") | `#166534` | `#bbf7d0` |
 | `sucesso-fundo` | fundo do selo/aviso de sucesso | `#dcfce7` | `#14532d` |
 | `erro` | erro de campo, botão perigo | `#be123c` | `#fda4af` |
 | `erro-fundo` | fundo de alerta de erro | `#ffe4e6` | `#4c0519` |
 | `aviso` | texto de atenção ("arquivada", limite de caracteres) | `#92400e` | `#fde68a` |
 | `aviso-fundo` | fundo de selo/aviso de atenção | `#fef3c7` | `#451a03` |
-| `destaque` | cor editorial de acento (barras, CTAs, selos citados) | `#5b21b6` | `#c4b5fd` |
-| `destaque-fundo` | fundo suave para elementos destacados | `#ede9fe` | `#2e1065` |
-| `sobre-destaque` | texto com alto contraste sobre fundo `destaque` | `#ffffff` | `#09090b` |
+| `destaque` | cor editorial de acento (links, barras, ícones, selos citados) | `#5b21b6` | `#c4b5fd` |
+| `destaque-fundo` | fundo suave para elementos destacados | `#f5f3ff` | `#2e1065` |
+| `sobre-destaque` | texto sobre fundo `destaque` | `#ffffff` | `#09090b` |
 | `foco` | o anel de foco (`:focus-visible`) | `#6d28d9` | `#a78bfa` |
+
+A tipografia utiliza **Plus Jakarta Sans** (`--font-sans`) e **JetBrains Mono** (`--font-mono`) carregadas via `next/font/google`, e a iconografia compartilha SVG inline uniforme em `components/Icones.tsx`.
 
 ## As regras de negócio
 

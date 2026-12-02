@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useId, useTransition } from 'react';
+import { IconeBusca } from '@/components/Icones';
 import Botao from '@/components/ui/Botao';
 import { AREAS, SENIORIDADES, type Empresa } from '@/lib/tipos';
 
@@ -83,12 +84,15 @@ export default function Filtros({ empresas = [] }: Props) {
     >
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
+        className="grid grid-cols-1 gap-2.5 sm:grid-cols-12"
       >
-        <div className="sm:col-span-2">
+        <div className="relative sm:col-span-12 lg:col-span-4">
           <label htmlFor={buscaId} className="sr-only">
             Buscar vaga
           </label>
+          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-suave">
+            <IconeBusca tamanho={15} />
+          </span>
           <input
             key={`busca-${buscaInicial}`}
             id={buscaId}
@@ -97,11 +101,11 @@ export default function Filtros({ empresas = [] }: Props) {
             aria-label="Buscar vaga"
             defaultValue={buscaInicial}
             placeholder="Buscar por título ou descrição…"
-            className="w-full rounded-lg border border-borda-campo bg-fundo px-3 py-2.5 text-sm text-principal placeholder:text-suave"
+            className="h-10 w-full rounded-lg border border-borda-campo bg-campo pr-3 pl-9 text-sm text-principal placeholder:text-suave transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20"
           />
         </div>
 
-        <div>
+        <div className="sm:col-span-5 lg:col-span-3">
           <label htmlFor={senioridadeId} className="sr-only">
             Filtrar por senioridade
           </label>
@@ -111,7 +115,7 @@ export default function Filtros({ empresas = [] }: Props) {
             aria-label="Filtrar por senioridade"
             value={senioridadeInicial}
             onChange={(e) => atualizarUrl({ senioridade: e.target.value || null })}
-            className="w-full rounded-lg border border-borda-campo bg-fundo px-3 py-2.5 text-sm text-principal"
+            className="h-10 w-full rounded-lg border border-borda-campo bg-campo px-3 text-sm text-principal transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20"
           >
             <option value="">Todas as senioridades</option>
             {SENIORIDADES.map((nivel) => (
@@ -122,7 +126,7 @@ export default function Filtros({ empresas = [] }: Props) {
           </select>
         </div>
 
-        <div>
+        <div className="sm:col-span-5 lg:col-span-3">
           <label htmlFor={empresaId} className="sr-only">
             Filtrar por empresa
           </label>
@@ -132,7 +136,7 @@ export default function Filtros({ empresas = [] }: Props) {
             aria-label="Filtrar por empresa"
             value={empresaInicial}
             onChange={(e) => atualizarUrl({ empresa: e.target.value || null })}
-            className="w-full rounded-lg border border-borda-campo bg-fundo px-3 py-2.5 text-sm text-principal"
+            className="h-10 w-full rounded-lg border border-borda-campo bg-campo px-3 text-sm text-principal transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20"
           >
             <option value="">Todas as empresas</option>
             {empresasOrdenadas.map((emp) => (
@@ -143,51 +147,20 @@ export default function Filtros({ empresas = [] }: Props) {
           </select>
         </div>
 
-        <div>
-          <label htmlFor={porPaginaId} className="sr-only">
-            Vagas por página
-          </label>
-          <select
-            id={porPaginaId}
-            name="porPagina"
-            aria-label="Vagas por página"
-            value={
-              OPCOES_POR_PAGINA.includes(
-                porPaginaInicial as (typeof OPCOES_POR_PAGINA)[number],
-              )
-                ? porPaginaInicial
-                : '6'
-            }
-            onChange={(e) =>
-              atualizarUrl({ porPagina: e.target.value === '6' ? null : e.target.value })
-            }
-            className="w-full rounded-lg border border-borda-campo bg-fundo px-3 py-2.5 text-sm text-principal"
-          >
-            <option value="6">6 por página</option>
-            <option value="12">12 por página</option>
-            <option value="24">24 por página</option>
-          </select>
-        </div>
-
-        <div className="flex gap-2">
-          <Botao type="submit" disabled={isPending} className="flex-1">
+        <div className="sm:col-span-2 lg:col-span-2">
+          <Botao type="submit" disabled={isPending} className="h-10 w-full">
             {isPending ? 'Filtrando…' : 'Buscar'}
           </Botao>
-          {(filtrosAtivos.length > 0 || porPaginaInicial !== '6') && (
-            <Botao variante="secundario" onClick={limparFiltros} disabled={isPending}>
-              Limpar
-            </Botao>
-          )}
         </div>
       </form>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div role="group" aria-label="Filtrar por área" className="flex flex-wrap gap-2">
           <button
             type="button"
             aria-pressed={areaInicial === ''}
             onClick={() => atualizarUrl({ area: null })}
-            className="cursor-pointer rounded-full border border-borda bg-fundo px-3 py-1.5 text-xs text-suave transition-colors hover:border-borda-campo aria-pressed:border-destaque aria-pressed:bg-destaque aria-pressed:font-semibold aria-pressed:text-sobre-destaque"
+            className="cursor-pointer rounded-full border border-borda bg-campo px-3 py-1 text-xs font-medium text-suave transition-colors hover:border-borda-campo hover:text-principal aria-pressed:border-acao aria-pressed:bg-acao aria-pressed:font-semibold aria-pressed:text-sobre-acao"
           >
             Todas
           </button>
@@ -199,7 +172,7 @@ export default function Filtros({ empresas = [] }: Props) {
                 type="button"
                 aria-pressed={ativa}
                 onClick={() => atualizarUrl({ area: ativa ? null : area })}
-                className="cursor-pointer rounded-full border border-borda bg-fundo px-3 py-1.5 text-xs text-suave transition-colors hover:border-borda-campo aria-pressed:border-destaque aria-pressed:bg-destaque aria-pressed:font-semibold aria-pressed:text-sobre-destaque"
+                className="cursor-pointer rounded-full border border-borda bg-campo px-3 py-1 text-xs font-medium text-suave transition-colors hover:border-borda-campo hover:text-principal aria-pressed:border-acao aria-pressed:bg-acao aria-pressed:font-semibold aria-pressed:text-sobre-acao"
               >
                 {area}
               </button>
@@ -207,17 +180,56 @@ export default function Filtros({ empresas = [] }: Props) {
           })}
         </div>
 
-        <div className="flex items-center gap-2">
-          <input
-            id={inicianteId}
-            type="checkbox"
-            checked={inicianteInicial}
-            onChange={(e) => atualizarUrl({ iniciante: e.target.checked ? 'true' : null })}
-            className="h-4 w-4 accent-destaque"
-          />
-          <label htmlFor={inicianteId} className="cursor-pointer text-sm text-principal">
-            Só aceita iniciante
-          </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <input
+              id={inicianteId}
+              type="checkbox"
+              checked={inicianteInicial}
+              onChange={(e) => atualizarUrl({ iniciante: e.target.checked ? 'true' : null })}
+              className="h-4 w-4 accent-acao"
+            />
+            <label htmlFor={inicianteId} className="cursor-pointer text-sm text-principal">
+              Só aceita iniciante
+            </label>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <label htmlFor={porPaginaId} className="sr-only">
+              Vagas por página
+            </label>
+            <select
+              id={porPaginaId}
+              name="porPagina"
+              aria-label="Vagas por página"
+              value={
+                OPCOES_POR_PAGINA.includes(
+                  porPaginaInicial as (typeof OPCOES_POR_PAGINA)[number],
+                )
+                  ? porPaginaInicial
+                  : '6'
+              }
+              onChange={(e) =>
+                atualizarUrl({ porPagina: e.target.value === '6' ? null : e.target.value })
+              }
+              className="h-8 rounded-lg border border-borda-campo bg-campo px-2 text-xs text-principal transition focus:border-foco focus:outline-none"
+            >
+              <option value="6">6 / pág.</option>
+              <option value="12">12 / pág.</option>
+              <option value="24">24 / pág.</option>
+            </select>
+          </div>
+
+          {(filtrosAtivos.length > 0 || porPaginaInicial !== '6') && (
+            <button
+              type="button"
+              onClick={limparFiltros}
+              disabled={isPending}
+              className="cursor-pointer rounded-lg border border-borda bg-campo px-2.5 py-1 text-xs font-medium text-principal transition-colors hover:border-borda-campo hover:bg-superficie-hover disabled:opacity-50"
+            >
+              Limpar
+            </button>
+          )}
         </div>
       </div>
 

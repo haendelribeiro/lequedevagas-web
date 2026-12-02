@@ -36,7 +36,7 @@ export default function FormularioCadastro() {
         </p>
         <Link
           href="/painel"
-          className="inline-block rounded-lg bg-principal px-4 py-2 text-sm font-semibold text-fundo no-underline hover:opacity-90"
+          className="inline-block rounded-lg bg-acao px-4 py-2 text-sm font-semibold text-sobre-acao no-underline shadow-xs hover:opacity-90"
         >
           Ir para o painel
         </Link>

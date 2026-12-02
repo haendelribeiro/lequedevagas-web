@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useId, useMemo, useState } from 'react';
 import AcoesContatoCandidata from '@/components/AcoesContatoCandidata';
+import { IconeDownload } from '@/components/Icones';
 import Botao from '@/components/ui/Botao';
 import { gerarCsvCandidaturas, normalizarTexto } from '@/lib/utilidades';
 import type { Candidatura, Vaga } from '@/lib/tipos';
@@ -108,13 +109,14 @@ export default function PainelCandidaturasEmpresa({
             disabled={filtrados.length === 0}
             className="text-xs"
           >
-            Exportar CSV ({filtrados.length})
+            <IconeDownload tamanho={14} />
+            <span>Exportar CSV ({filtrados.length})</span>
           </Botao>
         )}
       </div>
 
       {registros.length === 0 ? (
-        <p className="m-0 text-sm text-suave">
+        <p className="text-sm text-suave">
           Nenhuma candidatura recebida ainda nas suas vagas.
         </p>
       ) : (
@@ -128,7 +130,7 @@ export default function PainelCandidaturasEmpresa({
                 id={selectId}
                 value={vagaFiltroId}
                 onChange={(e) => setVagaFiltroId(e.target.value)}
-                className="w-full rounded-lg border border-borda-campo bg-fundo px-3 py-2 text-sm text-principal"
+                className="h-10 w-full rounded-lg border border-borda-campo bg-campo px-3 text-sm text-principal transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20"
               >
                 <option value="">Todas as vagas ({registros.length})</option>
                 {vagasComCandidaturas.map(({ vaga, candidaturas }) => (
@@ -149,7 +151,7 @@ export default function PainelCandidaturasEmpresa({
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por nome, e-mail ou habilidade…"
-                className="w-full rounded-lg border border-borda-campo bg-fundo px-3 py-2 text-sm text-principal placeholder:text-suave"
+                className="h-10 w-full rounded-lg border border-borda-campo bg-campo px-3 text-sm text-principal placeholder:text-suave transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20"
               />
             </div>
           </div>
@@ -165,10 +167,10 @@ export default function PainelCandidaturasEmpresa({
                     type="button"
                     aria-pressed={ativa}
                     onClick={() => setBusca(ativa ? '' : hab)}
-                    className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+                    className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
                       ativa
-                        ? 'border-destaque bg-destaque text-sobre-destaque'
-                        : 'border-borda bg-fundo text-principal hover:border-borda-campo'
+                        ? 'border-acao bg-acao text-sobre-acao'
+                        : 'border-borda bg-campo text-principal hover:border-borda-campo'
                     }`}
                   >
                     {hab} · {qtd}

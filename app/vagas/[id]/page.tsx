@@ -126,40 +126,38 @@ export default async function DetalheVagaPage({ params }: Props) {
         </h1>
 
         <div className="flex flex-wrap gap-2 text-xs text-suave">
-          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-principal">
+          <span className="rounded-lg border border-borda bg-campo px-3 py-1 text-principal">
             Local: {vaga.local}
           </span>
-          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-principal">
+          <span className="rounded-lg border border-borda bg-campo px-3 py-1 text-principal">
             Área: {vaga.area}
           </span>
-          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-principal">
+          <span className="rounded-lg border border-borda bg-campo px-3 py-1 text-principal">
             Senioridade: {vaga.senioridade}
           </span>
-          <span className="rounded-lg border border-borda bg-fundo px-3 py-1 text-suave">
+          <span className="rounded-lg border border-borda bg-campo px-3 py-1 text-suave">
             Publicada em {new Date(vaga.publicadaEm).toLocaleDateString('pt-BR')}
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 rounded-2xl border border-borda bg-superficie p-6 lg:col-span-2">
-          <div>
-            <h2 className="m-0 border-b border-borda pb-2 text-lg font-bold text-principal">
+        <div className="flex flex-col gap-6 rounded-2xl border border-borda bg-superficie p-6 lg:col-span-2">
+          <div className="flex flex-col gap-3">
+            <h2 className="border-b border-borda pb-2 text-lg font-bold text-principal">
               Sobre a vaga
             </h2>
-            <div className="pt-3">
-              <DescricaoDaVaga texto={vaga.descricao} />
-            </div>
+            <DescricaoDaVaga texto={vaga.descricao} />
           </div>
 
           {empresa && (
-            <div className="space-y-2 border-t border-borda pt-5">
-              <h2 className="m-0 text-base font-bold text-principal">
+            <div className="flex flex-col gap-2 border-t border-borda pt-5">
+              <h2 className="text-base font-bold text-principal">
                 Sobre a {empresa.nome}
               </h2>
-              <p className="m-0 text-sm leading-relaxed text-suave">{empresa.sobre}</p>
-              <p className="m-0 pt-1 text-sm">
-                <Link href={`/empresas/${empresa.slug}`} className="font-medium text-principal">
+              <p className="text-sm leading-relaxed text-suave">{empresa.sobre}</p>
+              <p className="pt-1 text-sm">
+                <Link href={`/empresas/${empresa.slug}`} className="font-semibold text-destaque hover:underline">
                   Ver perfil completo e vagas da empresa →
                 </Link>
               </p>
@@ -169,8 +167,8 @@ export default async function DetalheVagaPage({ params }: Props) {
           <ListaCandidaturasDona />
         </div>
 
-        <aside className="rounded-2xl border border-borda bg-superficie p-6">
-          <h2 className="m-0 mb-4 text-lg font-bold text-principal">Candidatura</h2>
+        <aside className="flex flex-col gap-4 self-start rounded-2xl border border-borda bg-superficie p-6">
+          <h2 className="text-lg font-bold text-principal">Candidatura</h2>
           <PainelCandidaturaVaga
             vagaId={vaga.id}
             arquivada={vaga.arquivada}

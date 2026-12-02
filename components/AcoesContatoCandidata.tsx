@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { IconeCopiar } from '@/components/Icones';
 
 export default function AcoesContatoCandidata({
   email,
@@ -33,9 +34,10 @@ export default function AcoesContatoCandidata({
         type="button"
         onClick={copiar}
         aria-label={`Copiar e-mail de ${nome}`}
-        className="cursor-pointer rounded border border-borda bg-superficie px-2 py-0.5 text-[11px] font-medium text-principal hover:border-borda-campo"
+        className="inline-flex cursor-pointer items-center gap-1 rounded border border-borda bg-superficie px-2 py-0.5 text-[11px] font-medium text-principal transition-colors hover:border-borda-campo hover:bg-superficie-hover"
       >
-        {copiado ? 'Copiado!' : 'Copiar e-mail'}
+        <IconeCopiar tamanho={12} />
+        <span>{copiado ? 'Copiado!' : 'Copiar e-mail'}</span>
       </button>
     </div>
   );

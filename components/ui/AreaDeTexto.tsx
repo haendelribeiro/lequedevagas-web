@@ -67,7 +67,7 @@ export default function AreaDeTexto({
           setTamanho(evento.currentTarget.value.length);
           onChange?.(evento);
         }}
-        className={`w-full rounded-lg border border-borda-campo bg-superficie px-3 py-2.5 text-sm text-principal placeholder:text-suave aria-[invalid=true]:border-erro ${className}`}
+        className={`w-full rounded-lg border border-borda-campo bg-campo px-3 py-2.5 text-sm text-principal placeholder:text-suave transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20 aria-[invalid=true]:border-erro ${className}`}
         {...resto}
       />
     </EnvoltorioCampo>

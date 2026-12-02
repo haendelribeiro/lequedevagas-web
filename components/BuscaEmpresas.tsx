@@ -38,7 +38,7 @@ export default function BuscaEmpresas({ empresas }: { empresas: EmpresaResumo[] 
             value={termo}
             onChange={(e) => setTermo(e.target.value)}
             placeholder="Buscar empresa por nome ou área de atuação…"
-            className="w-full rounded-lg border border-borda-campo bg-fundo px-3 py-2 text-sm text-principal placeholder:text-suave"
+            className="h-10 w-full rounded-lg border border-borda-campo bg-campo px-3 text-sm text-principal placeholder:text-suave transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20"
           />
         </div>
 
@@ -51,7 +51,7 @@ export default function BuscaEmpresas({ empresas }: { empresas: EmpresaResumo[] 
             type="checkbox"
             checked={somenteComVagas}
             onChange={(e) => setSomenteComVagas(e.target.checked)}
-            className="h-4 w-4 accent-destaque"
+            className="h-4 w-4 accent-acao"
           />
           <span>Somente com vagas abertas</span>
         </label>

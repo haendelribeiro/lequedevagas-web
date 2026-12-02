@@ -91,7 +91,7 @@ export default function SeletorDeTema({
         onClick={() => definirTema(proximo)}
         aria-label={`Tema atual: ${ROTULO_ATUAL[tema]}. Mudar para ${ROTULO_ATUAL[proximo]}`}
         title={`Tema: ${ROTULO_ATUAL[tema]} (clique para alternar)`}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-borda-campo bg-fundo px-2.5 text-xs font-medium text-principal transition-colors hover:bg-superficie"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-borda bg-campo px-2.5 text-xs font-medium text-principal transition-colors hover:border-borda-campo hover:bg-superficie-hover"
       >
         <IconeTema tema={tema} />
         <span className="hidden sm:inline">{ROTULO_ATUAL[tema]}</span>
@@ -103,7 +103,7 @@ export default function SeletorDeTema({
     <div
       role="group"
       aria-label="Aparência da página"
-      className="inline-flex items-center gap-1 rounded-xl border border-borda bg-fundo p-1"
+      className="inline-flex items-center gap-1 rounded-xl border border-borda bg-campo p-1"
     >
       {OPCOES.map((op) => {
         const ativo = tema === op.valor;
@@ -115,8 +115,8 @@ export default function SeletorDeTema({
             onClick={() => definirTema(op.valor)}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
               ativo
-                ? 'bg-destaque text-sobre-destaque'
-                : 'text-suave hover:bg-superficie hover:text-principal'
+                ? 'bg-acao text-sobre-acao shadow-xs'
+                : 'text-suave hover:bg-superficie-hover hover:text-principal'
             }`}
           >
             <IconeTema tema={op.valor} />

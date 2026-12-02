@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { IconeCompartilhar } from '@/components/Icones';
 
 type Props = {
   vagaId: string;
@@ -42,15 +43,16 @@ export default function BotaoCompartilhar({ vagaId, titulo, empresa }: Props) {
         type="button"
         onClick={handleCompartilhar}
         aria-label={`Compartilhar link da vaga ${titulo}`}
-        className="cursor-pointer rounded-lg border border-borda bg-fundo px-2.5 py-1 text-xs font-medium text-principal hover:border-borda-campo"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-borda bg-campo px-2.5 py-1 text-xs font-medium text-principal transition-colors hover:border-borda-campo hover:bg-superficie-hover"
       >
-        Compartilhar
+        <IconeCompartilhar tamanho={13} />
+        <span>Compartilhar</span>
       </button>
 
       {copiado && (
         <p
           role="status"
-          className="fixed right-4 bottom-4 z-50 m-0 rounded-xl border border-borda-campo bg-sucesso-fundo px-4 py-2.5 text-xs font-semibold text-sucesso shadow-lg"
+          className="fixed right-4 bottom-4 z-50 rounded-xl border border-borda-campo bg-sucesso-fundo px-4 py-2.5 text-xs font-semibold text-sucesso shadow-lg"
         >
           Link da vaga copiado para a área de transferência.
         </p>

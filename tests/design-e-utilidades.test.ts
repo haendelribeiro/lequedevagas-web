@@ -119,8 +119,13 @@ test('Auditoria automatizada de design tokens e contraste WCAG 2.1', async (t) =
       const paresTexto: Array<[string, string]> = [
         ['principal', 'fundo'],
         ['principal', 'superficie'],
+        ['principal', 'superficie-hover'],
+        ['principal', 'campo'],
         ['suave', 'fundo'],
         ['suave', 'superficie'],
+        ['suave', 'superficie-hover'],
+        ['suave', 'campo'],
+        ['sobre-acao', 'acao'],
         ['sucesso', 'sucesso-fundo'],
         ['sucesso', 'superficie'],
         ['erro', 'fundo'],
@@ -142,7 +147,7 @@ test('Auditoria automatizada de design tokens e contraste WCAG 2.1', async (t) =
         );
       }
 
-      for (const fundo of ['fundo', 'superficie']) {
+      for (const fundo of ['fundo', 'superficie', 'campo']) {
         const razaoBorda = razaoContraste(T['borda-campo'], T[fundo]);
         assert.ok(
           razaoBorda >= 3.0,

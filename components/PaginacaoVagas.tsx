@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { IconeSeta } from '@/components/Icones';
 
 type Props = {
   paginaAtual: number;
@@ -31,9 +32,10 @@ export default function PaginacaoVagas({
       {paginaAtual > 1 && (
         <Link
           href={gerarHref(paginaAtual - 1)}
-          className="rounded-lg border border-borda-campo bg-superficie px-3 py-1.5 text-xs font-medium text-principal no-underline hover:bg-fundo"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-borda-campo bg-campo px-3 text-xs font-medium text-principal no-underline transition-colors hover:bg-superficie-hover"
         >
-          ← Anterior
+          <IconeSeta direcao="esquerda" tamanho={13} />
+          <span>Anterior</span>
         </Link>
       )}
 
@@ -44,10 +46,10 @@ export default function PaginacaoVagas({
             key={num}
             href={gerarHref(num)}
             aria-current={ativa ? 'page' : undefined}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold no-underline transition-colors ${
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border font-mono text-xs font-semibold no-underline transition-colors ${
               ativa
-                ? 'border-principal bg-principal text-fundo'
-                : 'border-borda bg-superficie text-principal hover:border-borda-campo'
+                ? 'border-acao bg-acao text-sobre-acao shadow-xs'
+                : 'border-borda bg-campo text-principal hover:border-borda-campo hover:bg-superficie-hover'
             }`}
           >
             {num}
@@ -58,9 +60,10 @@ export default function PaginacaoVagas({
       {paginaAtual < totalPaginas && (
         <Link
           href={gerarHref(paginaAtual + 1)}
-          className="rounded-lg border border-borda-campo bg-superficie px-3 py-1.5 text-xs font-medium text-principal no-underline hover:bg-fundo"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-borda-campo bg-campo px-3 text-xs font-medium text-principal no-underline transition-colors hover:bg-superficie-hover"
         >
-          Próxima →
+          <span>Próxima</span>
+          <IconeSeta direcao="direita" tamanho={13} />
         </Link>
       )}
     </nav>

@@ -12,7 +12,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/vagas"
-        className="rounded-xl bg-principal px-5 py-2.5 text-sm font-semibold text-fundo no-underline hover:opacity-90"
+        className="rounded-xl bg-acao px-5 py-2.5 text-sm font-semibold text-sobre-acao no-underline shadow-xs hover:opacity-90"
       >
         Voltar para o mural de vagas
       </Link>
