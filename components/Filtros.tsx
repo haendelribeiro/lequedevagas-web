@@ -100,7 +100,7 @@ export default function Filtros({ empresas = [] }: Props) {
             name="busca"
             aria-label="Buscar vaga"
             defaultValue={buscaInicial}
-            placeholder="Buscar por título ou descrição…"
+            placeholder="Buscar por título ou empresa…"
             className="h-10 w-full rounded-lg border border-borda-campo bg-campo pr-3 pl-9 text-sm text-principal placeholder:text-suave transition focus:border-foco focus:outline-none focus:ring-2 focus:ring-foco/20"
           />
         </div>
