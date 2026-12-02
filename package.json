@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test tests/regras-e-validacoes.test.ts"
+    "test": "node --experimental-strip-types --test tests/regras-e-validacoes.test.ts tests/design-e-utilidades.test.ts"
   },
   "dependencies": {
     "next": "^16.0.0",

@@ -44,7 +44,7 @@ Para testar entrando diretamente no `/entrar`, use as contas de exemplo da API (
 
 ## O design do projeto
 
-As cores moram em `app/globals.css`, dentro de `@theme`, com nome semântico ligado à função na interface (claro e escuro via `prefers-color-scheme: dark`). Nenhum componente HTML usa cor fixa à mão:
+As cores moram em `app/globals.css`, dentro de `@theme`, com nome semântico ligado à função na interface (claro e escuro via `prefers-color-scheme: dark` e alternância manual Claro / Escuro / Sistema em `SeletorDeTema`). Nenhum componente HTML usa cor fixa à mão:
 
 | token | para que serve | claro | escuro |
 | --- | --- | --- | --- |
@@ -57,6 +57,12 @@ As cores moram em `app/globals.css`, dentro de `@theme`, com nome semântico lig
 | `sucesso` | texto de destaque positivo ("aceita iniciante", "salvo") | `#166534` | `#bbf7d0` |
 | `sucesso-fundo` | fundo do selo/aviso de sucesso | `#dcfce7` | `#14532d` |
 | `erro` | erro de campo, botão perigo | `#be123c` | `#fda4af` |
+| `erro-fundo` | fundo de alerta de erro | `#ffe4e6` | `#4c0519` |
+| `aviso` | texto de atenção ("arquivada", limite de caracteres) | `#92400e` | `#fde68a` |
+| `aviso-fundo` | fundo de selo/aviso de atenção | `#fef3c7` | `#451a03` |
+| `destaque` | cor editorial de acento (barras, CTAs, selos citados) | `#5b21b6` | `#c4b5fd` |
+| `destaque-fundo` | fundo suave para elementos destacados | `#ede9fe` | `#2e1065` |
+| `sobre-destaque` | texto com alto contraste sobre fundo `destaque` | `#ffffff` | `#09090b` |
 | `foco` | o anel de foco (`:focus-visible`) | `#6d28d9` | `#a78bfa` |
 
 ## As regras de negócio
@@ -75,7 +81,8 @@ As regras de quem pode fazer o quê ficam centralizadas em `lib/permissoes.ts`. 
 1. **Cliente único da API no servidor (`lib/api.ts`) com `ler()` e `gravar()` + `updateTag()`.** Descartamos manter arquivos estáticos locais em `data/*.ts` e removemos o Prisma por completo após o feedback do Checkpoint 1, garantindo leitura em cache (`revalidate: 60` + `tags`), leitura sempre fresca da sessão em `buscarPessoa` (`cache: "no-store"`) e expiração imediata pós-mutação via `updateTag`.
 2. **Auth.js v5 (`auth.ts` + `proxy.ts`) guardando apenas o `id` no token JWT.** Em vez de armazenar `papel` ou `empresaSlug` no cookie (o que deixaria permissões desatualizadas), o crachá guarda somente `sub` (`id`), e `usuarioAtual()` em `lib/sessao.ts` consulta `GET /pessoas/{id}` com `React.cache()` para conferir o papel atualizado em cada requisição.
 3. **Rotas públicas estáticas (`○` / `●`) separadas da camada de sessão no cliente (`MenuSessao` e `VagaSessaoPainel`).** Evitamos chamar `cookies()` diretamente no `RootLayout` e nas páginas de detalhe estáticas para preservar o pré-render estático (`/`, `/empresas`, `/entrar`, `/cadastro`) e SSG (`/vagas/[id]`, `/empresas/[slug]`), mantendo a verificação de sessão via `/api/sessao` e reforçando 100% da segurança no `proxy.ts` e nas Server Actions.
-4. **Acessibilidade orientada a atributos `aria-*` sem cores fixas.** Adotamos tokens `@theme` no Tailwind 4 CSS e componentes base (`Botao`, `Campo`, `AreaDeTexto`, `Selecionar`), utilizando `aria-pressed`, `aria-expanded`, `aria-selected` e `aria-invalid` em vez de classes condicionais ad-hoc.
+4. **Acessibilidade orientada a atributos `aria-*` sem cores fixas.** Adotamos tokens `@theme` no Tailwind 4 CSS e componentes base (`Botao`, `Campo`, `AreaDeTexto`, `Selecionar`), utilizando `aria-pressed`, `aria-expanded`, `aria-selected`, `aria-invalid`, Skip Link (`#conteudo-principal`), breadcrumbs (`TrilhaDeNavegacao`), contadores ao vivo sincronizados com o Zod e auditoria automatizada de contraste WCAG em `tests/design-e-utilidades.test.ts`.
+5. **Recursos de produtividade e SEO técnico usando apenas dados reais da API.** Adicionamos filtro por `empresa` e densidade (`porPagina`), barras proporcionais de `porArea` e `porSenioridade`, comparação honesta entre habilidades marcadas e texto real da vaga, exportação `.CSV` com proteção contra *formula injection*, imagens Open Graph (`/` e `/empresas/[slug]`), Schema.org `JobPosting` (JSON-LD) e headers de segurança em `next.config.ts`.
 
 ## O que quebrou no caminho
 

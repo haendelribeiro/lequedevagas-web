@@ -43,6 +43,9 @@ export default function FormularioDeVaga({ modo, vaga }: Props) {
         defaultValue={titulo}
         key={`titulo-${titulo}`}
         placeholder="Ex: Pessoa Desenvolvedora Front-end Júnior"
+        minimoCaracteres={5}
+        maxLength={120}
+        mostrarContador
         erro={estado.erros.titulo}
         required
       />
@@ -83,6 +86,9 @@ export default function FormularioDeVaga({ modo, vaga }: Props) {
           defaultValue={local}
           key={`local-${local}`}
           placeholder="Ex: Remoto ou João Pessoa - PB"
+          minimoCaracteres={2}
+          maxLength={60}
+          mostrarContador
           erro={estado.erros.local}
           required
         />
@@ -95,7 +101,7 @@ export default function FormularioDeVaga({ modo, vaga }: Props) {
           name="aceitaIniciante"
           defaultChecked={aceitaIniciante}
           key={`iniciante-${String(aceitaIniciante)}`}
-          className="h-4 w-4 accent-principal"
+          className="h-4 w-4 accent-destaque"
         />
         <label htmlFor={checkboxId} className="cursor-pointer text-sm text-principal">
           Esta vaga aceita pessoas iniciantes ou em migração de carreira
@@ -109,6 +115,9 @@ export default function FormularioDeVaga({ modo, vaga }: Props) {
         defaultValue={descricao}
         key={`descricao-${descricao}`}
         placeholder="Descreva responsabilidades, tecnologias utilizadas e como o time acolhe quem está começando…"
+        minimoCaracteres={20}
+        maxLength={2000}
+        mostrarContador
         erro={estado.erros.descricao}
         required
       />

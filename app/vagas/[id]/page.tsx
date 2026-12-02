@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import BotaoCompartilhar from '@/components/BotaoCompartilhar';
 import BotaoFavorito from '@/components/BotaoFavorito';
 import DescricaoDaVaga from '@/components/DescricaoDaVaga';
+import TrilhaDeNavegacao from '@/components/TrilhaDeNavegacao';
 import {
   AcoesDonaDaVaga,
   ListaCandidaturasDona,
@@ -41,17 +42,59 @@ export default async function DetalheVagaPage({ params }: Props) {
 
   const empresa = await buscarEmpresa(vaga.empresaSlug);
 
+  const jsonLd = vaga.arquivada
+    ? null
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'JobPosting',
+        title: vaga.titulo,
+        description: vaga.descricao,
+        datePosted: vaga.publicadaEm,
+        occupationalCategory: vaga.area,
+        experienceRequirements: vaga.aceitaIniciante
+          ? `${vaga.senioridade} — Aceita iniciantes`
+          : vaga.senioridade,
+        hiringOrganization: {
+          '@type': 'Organization',
+          name: empresa?.nome ?? vaga.empresa,
+          ...(empresa?.site ? { sameAs: empresa.site } : {}),
+        },
+        ...(vaga.local.toLowerCase().includes('remoto')
+          ? { jobLocationType: 'TELECOMMUTE' }
+          : {}),
+        jobLocation: {
+          '@type': 'Place',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: vaga.local,
+            addressCountry: 'BR',
+          },
+        },
+      };
+
   return (
     <VagaContextoProvider vagaId={vaga.id}>
       <div className="mx-auto max-w-4xl space-y-6">
-      <Link href="/vagas" className="inline-block text-sm text-suave hover:text-principal">
-        ← Voltar ao mural de vagas
-      </Link>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+      <TrilhaDeNavegacao
+        itens={[
+          { rotulo: 'Início', href: '/' },
+          { rotulo: 'Mural de vagas', href: '/vagas' },
+          { rotulo: vaga.titulo },
+        ]}
+      />
 
       {vaga.arquivada && (
         <div
           role="status"
-          className="rounded-xl border border-borda-campo bg-superficie p-4 text-sm text-principal"
+          className="rounded-xl border border-borda bg-aviso-fundo p-4 text-sm text-aviso"
         >
           Esta vaga está <strong>arquivada</strong>. Ela não aparece no mural público e não aceita novas candidaturas.
         </div>
@@ -128,7 +171,11 @@ export default async function DetalheVagaPage({ params }: Props) {
 
         <aside className="rounded-2xl border border-borda bg-superficie p-6">
           <h2 className="m-0 mb-4 text-lg font-bold text-principal">Candidatura</h2>
-          <PainelCandidaturaVaga vagaId={vaga.id} arquivada={vaga.arquivada} />
+          <PainelCandidaturaVaga
+            vagaId={vaga.id}
+            arquivada={vaga.arquivada}
+            textoDaVaga={`${vaga.titulo}\n${vaga.descricao}`}
+          />
         </aside>
       </div>
       </div>

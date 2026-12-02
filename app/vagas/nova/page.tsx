@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import FormularioDeVaga from '@/components/FormularioDeVaga';
 import SincronizarSessao from '@/components/SincronizarSessao';
+import TrilhaDeNavegacao from '@/components/TrilhaDeNavegacao';
 import { podePublicar } from '@/lib/permissoes';
 import { usuarioAtual } from '@/lib/sessao';
 
@@ -19,9 +20,13 @@ export default async function NovaVagaPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <SincronizarSessao quem={quem} />
-      <Link href="/painel" className="inline-block text-sm text-suave hover:text-principal">
-        ← Voltar ao painel
-      </Link>
+      <TrilhaDeNavegacao
+        itens={[
+          { rotulo: 'Início', href: '/' },
+          { rotulo: 'Painel', href: '/painel' },
+          { rotulo: 'Publicar vaga' },
+        ]}
+      />
 
       <div className="space-y-6 rounded-2xl border border-borda bg-superficie p-6 sm:p-8">
         <div>

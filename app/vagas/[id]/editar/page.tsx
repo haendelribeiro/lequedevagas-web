@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { apagarVagaAction } from '@/app/actions/vagas';
 import BotaoDeApagar from '@/components/BotaoDeApagar';
 import FormularioDeVaga from '@/components/FormularioDeVaga';
 import SincronizarSessao from '@/components/SincronizarSessao';
+import TrilhaDeNavegacao from '@/components/TrilhaDeNavegacao';
 import { buscarVaga } from '@/lib/api';
 import { podeEditarVaga } from '@/lib/permissoes';
 import { usuarioAtual } from '@/lib/sessao';
@@ -39,9 +39,14 @@ export default async function EditarVagaPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <SincronizarSessao quem={quem} />
-      <Link href={`/vagas/${vaga.id}`} className="inline-block text-sm text-suave hover:text-principal">
-        ← Voltar para a vaga
-      </Link>
+      <TrilhaDeNavegacao
+        itens={[
+          { rotulo: 'Início', href: '/' },
+          { rotulo: 'Mural', href: '/vagas' },
+          { rotulo: vaga.titulo, href: `/vagas/${vaga.id}` },
+          { rotulo: 'Editar' },
+        ]}
+      />
 
       <div className="space-y-6 rounded-2xl border border-borda bg-superficie p-6 sm:p-8">
         <div>

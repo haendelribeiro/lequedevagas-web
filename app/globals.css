@@ -10,6 +10,12 @@
   --color-sucesso: #166534;
   --color-sucesso-fundo: #dcfce7;
   --color-erro: #be123c;
+  --color-erro-fundo: #ffe4e6;
+  --color-aviso: #92400e;
+  --color-aviso-fundo: #fef3c7;
+  --color-destaque: #5b21b6;
+  --color-destaque-fundo: #ede9fe;
+  --color-sobre-destaque: #ffffff;
   --color-foco: #6d28d9;
 }
 
@@ -18,8 +24,29 @@
     color-scheme: light dark;
   }
 
+  :root[data-tema='claro'] {
+    color-scheme: light;
+    --color-fundo: #ffffff;
+    --color-superficie: #f4f4f5;
+    --color-borda: #e4e4e7;
+    --color-borda-campo: #71717a;
+    --color-principal: #18181b;
+    --color-suave: #52525b;
+    --color-sucesso: #166534;
+    --color-sucesso-fundo: #dcfce7;
+    --color-erro: #be123c;
+    --color-erro-fundo: #ffe4e6;
+    --color-aviso: #92400e;
+    --color-aviso-fundo: #fef3c7;
+    --color-destaque: #5b21b6;
+    --color-destaque-fundo: #ede9fe;
+    --color-sobre-destaque: #ffffff;
+    --color-foco: #6d28d9;
+  }
+
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-tema='claro']) {
+      color-scheme: dark;
       --color-fundo: #09090b;
       --color-superficie: #18181b;
       --color-borda: #27272a;
@@ -29,8 +56,34 @@
       --color-sucesso: #bbf7d0;
       --color-sucesso-fundo: #14532d;
       --color-erro: #fda4af;
+      --color-erro-fundo: #4c0519;
+      --color-aviso: #fde68a;
+      --color-aviso-fundo: #451a03;
+      --color-destaque: #c4b5fd;
+      --color-destaque-fundo: #2e1065;
+      --color-sobre-destaque: #09090b;
       --color-foco: #a78bfa;
     }
+  }
+
+  :root[data-tema='escuro'] {
+    color-scheme: dark;
+    --color-fundo: #09090b;
+    --color-superficie: #18181b;
+    --color-borda: #27272a;
+    --color-borda-campo: #71717a;
+    --color-principal: #fafafa;
+    --color-suave: #a1a1aa;
+    --color-sucesso: #bbf7d0;
+    --color-sucesso-fundo: #14532d;
+    --color-erro: #fda4af;
+    --color-erro-fundo: #4c0519;
+    --color-aviso: #fde68a;
+    --color-aviso-fundo: #451a03;
+    --color-destaque: #c4b5fd;
+    --color-destaque-fundo: #2e1065;
+    --color-sobre-destaque: #09090b;
+    --color-foco: #a78bfa;
   }
 
   body {

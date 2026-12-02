@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AbasDaEmpresa from '@/components/AbasDaEmpresa';
 import BotaoEditarEmpresaLink from '@/components/BotaoEditarEmpresaLink';
+import TrilhaDeNavegacao from '@/components/TrilhaDeNavegacao';
 import { buscarEmpresa, listarEmpresas, listarVagasDaEmpresa } from '@/lib/api';
 
 type Props = {
@@ -37,9 +37,13 @@ export default async function EmpresaPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <Link href="/empresas" className="inline-block text-sm text-suave hover:text-principal">
-        ← Ver todas as empresas
-      </Link>
+      <TrilhaDeNavegacao
+        itens={[
+          { rotulo: 'Início', href: '/' },
+          { rotulo: 'Empresas', href: '/empresas' },
+          { rotulo: empresa.nome },
+        ]}
+      />
 
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-borda bg-superficie p-6 sm:flex-row sm:items-center">
         <div>

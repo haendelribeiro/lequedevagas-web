@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import FormularioEditarEmpresa from '@/app/empresas/[slug]/editar/formulario';
 import SincronizarSessao from '@/components/SincronizarSessao';
+import TrilhaDeNavegacao from '@/components/TrilhaDeNavegacao';
 import { buscarEmpresa } from '@/lib/api';
 import { podeEditarEmpresa } from '@/lib/permissoes';
 import { usuarioAtual } from '@/lib/sessao';
@@ -37,9 +37,14 @@ export default async function EditarEmpresaPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <SincronizarSessao quem={quem} />
-      <Link href={`/empresas/${empresa.slug}`} className="inline-block text-sm text-suave hover:text-principal">
-        ← Voltar ao perfil da empresa
-      </Link>
+      <TrilhaDeNavegacao
+        itens={[
+          { rotulo: 'Início', href: '/' },
+          { rotulo: 'Empresas', href: '/empresas' },
+          { rotulo: empresa.nome, href: `/empresas/${empresa.slug}` },
+          { rotulo: 'Editar perfil' },
+        ]}
+      />
 
       <div className="space-y-6 rounded-2xl border border-borda bg-superficie p-6 sm:p-8">
         <div>

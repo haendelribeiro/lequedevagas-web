@@ -39,6 +39,9 @@ export default function FormularioEditarEmpresa({ empresa }: { empresa: Empresa 
         type="text"
         defaultValue={nome}
         key={`nome-${nome}`}
+        minimoCaracteres={2}
+        maxLength={80}
+        mostrarContador
         erro={estado.erros.nome}
         required
       />
@@ -59,6 +62,9 @@ export default function FormularioEditarEmpresa({ empresa }: { empresa: Empresa 
         rows={5}
         defaultValue={sobre}
         key={`sobre-${sobre}`}
+        minimoCaracteres={20}
+        maxLength={600}
+        mostrarContador
         erro={estado.erros.sobre}
         required
       />

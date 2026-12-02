@@ -10,11 +10,13 @@ import {
 } from '../lib/permissoes.ts';
 import type { Quem } from '../lib/sessao.ts';
 import {
+  EsquemaDaCandidatura,
   EsquemaDaEmpresa,
   EsquemaDaVaga,
   EsquemaDoCadastro,
   EsquemaDoLogin,
 } from '../lib/esquemas.ts';
+import { porCampo, valoresDe } from '../lib/formulario.ts';
 
 const candidata: Quem = {
   id: 'cand-1',
@@ -135,5 +137,80 @@ test('Validações Zod alinhadas à API', async (t) => {
       EsquemaDoLogin.safeParse({ email: 'carla@exemplo.com', senha: 'leque1234' }).success,
       true,
     );
+  });
+
+  await t.test('Limites exatos de caracteres da API (título 120, descrição 2000, sobre 600, senha 72)', () => {
+    const baseVaga = {
+      titulo: 'a'.repeat(120),
+      area: 'Front-end',
+      senioridade: 'Júnior',
+      local: 'Remoto',
+      aceitaIniciante: true,
+      descricao: 'b'.repeat(2000),
+    };
+    assert.equal(EsquemaDaVaga.safeParse(baseVaga).success, true);
+    assert.equal(EsquemaDaVaga.safeParse({ ...baseVaga, titulo: 'a'.repeat(121) }).success, false);
+    assert.equal(EsquemaDaVaga.safeParse({ ...baseVaga, descricao: 'b'.repeat(2001) }).success, false);
+
+    assert.equal(
+      EsquemaDaEmpresa.safeParse({
+        nome: 'Aurora Tech',
+        site: 'https://aurora.tech',
+        sobre: 'c'.repeat(600),
+      }).success,
+      true,
+    );
+    assert.equal(
+      EsquemaDaEmpresa.safeParse({
+        nome: 'Aurora Tech',
+        site: 'https://aurora.tech',
+        sobre: 'c'.repeat(601),
+      }).success,
+      false,
+    );
+
+    assert.equal(
+      EsquemaDoCadastro.safeParse({
+        nome: 'Carla Lima',
+        email: 'carla@exemplo.com',
+        senha: 's'.repeat(72),
+      }).success,
+      true,
+    );
+    assert.equal(
+      EsquemaDoCadastro.safeParse({
+        nome: 'Carla Lima',
+        email: 'carla@exemplo.com',
+        senha: 's'.repeat(73),
+      }).success,
+      false,
+    );
+  });
+
+  await t.test('EsquemaDaCandidatura aceita até 20 habilidades e rejeita 21', () => {
+    const vinte = Array.from({ length: 20 }, (_, i) => `Skill ${i + 1}`);
+    const vinteEUma = [...vinte, 'Skill 21'];
+    assert.equal(EsquemaDaCandidatura.safeParse({ habilidades: vinte }).success, true);
+    assert.equal(EsquemaDaCandidatura.safeParse({ habilidades: vinteEUma }).success, false);
+  });
+});
+
+test('Helpers de formulário (porCampo e valoresDe)', () => {
+  const resultado = EsquemaDoLogin.safeParse({ email: 'invalido', senha: '123' });
+  assert.equal(resultado.success, false);
+  if (!resultado.success) {
+    const erros = porCampo(resultado.error);
+    assert.ok(erros.email);
+    assert.ok(erros.senha);
+  }
+
+  const formData = new FormData();
+  formData.append('titulo', 'Dev Júnior');
+  formData.append('habilidades', 'React');
+  formData.append('habilidades', 'TypeScript');
+
+  assert.deepEqual(valoresDe(formData), {
+    titulo: 'Dev Júnior',
+    habilidades: 'React',
   });
 });

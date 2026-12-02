@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import AcoesContatoCandidata from '@/components/AcoesContatoCandidata';
 import BotaoArquivar from '@/components/BotaoArquivar';
 import FormularioCandidatura from '@/components/FormularioCandidatura';
 import type { Quem } from '@/lib/sessao';
@@ -89,7 +90,7 @@ export function ListaCandidaturasDona() {
                   {new Date(cand.enviadaEm).toLocaleDateString('pt-BR')}
                 </span>
               </div>
-              <p className="m-0 text-xs text-suave">{cand.email}</p>
+              <AcoesContatoCandidata email={cand.email} nome={cand.nome} />
               {cand.habilidades.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {cand.habilidades.map((hab) => (
@@ -113,9 +114,11 @@ export function ListaCandidaturasDona() {
 export function PainelCandidaturaVaga({
   vagaId,
   arquivada,
+  textoDaVaga = '',
 }: {
   vagaId: string;
   arquivada: boolean;
+  textoDaVaga?: string;
 }) {
   const contexto = useContext(VagaContexto);
 
@@ -185,6 +188,7 @@ export function PainelCandidaturaVaga({
       vagaId={vagaId}
       nomeCandidata={contexto.quem.nome}
       emailCandidata={contexto.quem.email}
+      textoDaVaga={textoDaVaga}
     />
   );
 }

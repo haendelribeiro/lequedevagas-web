@@ -5,12 +5,15 @@ import { apagarVagaAction } from '@/app/actions/vagas';
 import { apagarConta, sair } from '@/app/painel/acoes';
 import BotaoArquivar from '@/components/BotaoArquivar';
 import BotaoDeApagar from '@/components/BotaoDeApagar';
+import ModalVagasSalvas from '@/components/ModalVagasSalvas';
+import PainelCandidaturasEmpresa from '@/components/PainelCandidaturasEmpresa';
 import SincronizarSessao from '@/components/SincronizarSessao';
 import Botao from '@/components/ui/Botao';
 import {
   listarArquivadasDoAutor,
   listarCandidaturasDaVaga,
   listarCandidaturasDe,
+  listarVagas,
   listarVagasDoAutor,
 } from '@/lib/api';
 import { podePublicar } from '@/lib/permissoes';
@@ -166,8 +169,13 @@ export default async function PainelPage() {
                         {vaga.titulo}
                       </Link>
                     </h3>
-                    <p className="m-0 mt-0.5 text-xs text-suave">
-                      Arquivada · {vaga.local} · {vaga.area}
+                    <p className="m-0 mt-0.5 flex flex-wrap items-center gap-2 text-xs text-suave">
+                      <span className="rounded-full bg-aviso-fundo px-2 py-0.5 font-medium text-aviso">
+                        Arquivada
+                      </span>
+                      <span>
+                        {vaga.local} · {vaga.area}
+                      </span>
                     </p>
                   </div>
 
@@ -188,50 +196,10 @@ export default async function PainelPage() {
           )}
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-borda bg-superficie p-6">
-          <h2 className="m-0 text-lg font-bold text-principal">
-            Candidaturas recebidas ({totalCandidaturas})
-          </h2>
-
-          {totalCandidaturas === 0 ? (
-            <p className="m-0 text-sm text-suave">
-              Nenhuma candidatura recebida ainda nas suas vagas.
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {listasCandidaturas
-                .filter((item) => item.candidaturas.length > 0)
-                .map(({ vaga, candidaturas }) => (
-                  <div key={vaga.id} className="space-y-2">
-                    <h3 className="m-0 text-sm font-bold text-principal">
-                      {vaga.titulo} ({candidaturas.length})
-                    </h3>
-                    <ul className="m-0 list-none space-y-2 p-0">
-                      {candidaturas.map((c) => (
-                        <li
-                          key={c.id}
-                          className="rounded-xl border border-borda bg-fundo p-3.5 text-sm"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <strong className="text-principal">{c.nome}</strong>
-                            <span className="text-xs text-suave">
-                              {new Date(c.enviadaEm).toLocaleDateString('pt-BR')}
-                            </span>
-                          </div>
-                          <p className="m-0 mt-0.5 text-xs text-suave">{c.email}</p>
-                          {c.habilidades.length > 0 && (
-                            <p className="m-0 mt-1.5 text-xs text-principal">
-                              Habilidades: {c.habilidades.join(', ')}
-                            </p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-            </div>
-          )}
-        </section>
+        <PainelCandidaturasEmpresa
+          empresaSlug={quem.empresaSlug ?? 'empresa'}
+          listas={listasCandidaturas}
+        />
 
         <section className="space-y-3 rounded-2xl border border-borda bg-superficie p-6">
           <h2 className="m-0 text-lg font-bold text-erro">Conta e privacidade</h2>
@@ -252,7 +220,13 @@ export default async function PainelPage() {
   }
 
   // Painel da Candidata
-  const candidaturas = await listarCandidaturasDe(quem.id);
+  const [candidaturas, todasVagas] = await Promise.all([
+    listarCandidaturasDe(quem.id),
+    listarVagas({ arquivada: 'todas', porPagina: 50 }),
+  ]);
+
+  const vagasPorId = new Map(todasVagas.map((vaga) => [vaga.id, vaga]));
+  const vagasAbertas = todasVagas.filter((vaga) => !vaga.arquivada);
 
   return (
     <div className="space-y-8">
@@ -268,9 +242,10 @@ export default async function PainelPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <ModalVagasSalvas todasVagas={vagasAbertas} />
           <Link
             href="/vagas"
-            className="rounded-lg bg-principal px-4 py-2 text-xs font-semibold text-fundo no-underline hover:opacity-90"
+            className="rounded-lg bg-destaque px-4 py-2 text-xs font-semibold text-sobre-destaque no-underline hover:opacity-90"
           >
             Explorar vagas
           </Link>
@@ -298,49 +273,63 @@ export default async function PainelPage() {
           </div>
         ) : (
           <ul className="m-0 list-none divide-y divide-borda p-0">
-            {candidaturas.map((cand) => (
-              <li
-                key={cand.id}
-                className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0 space-y-1">
-                  {cand.vaga ? (
-                    <h3 className="m-0 text-base font-semibold text-principal">
-                      <Link
-                        href={`/vagas/${cand.vaga.id}`}
-                        className="text-principal no-underline hover:underline"
-                      >
-                        {cand.vaga.titulo}
-                      </Link>
-                    </h3>
-                  ) : (
-                    <h3 className="m-0 text-base font-semibold text-suave">
-                      Vaga removida
-                    </h3>
-                  )}
-
-                  <p className="m-0 text-xs text-suave">
-                    {cand.vaga ? `${cand.vaga.empresa} · ` : ''}
-                    Enviada em {new Date(cand.enviadaEm).toLocaleDateString('pt-BR')}
-                  </p>
-
-                  {cand.habilidades.length > 0 && (
-                    <p className="m-0 text-xs text-principal">
-                      Habilidades enviadas: {cand.habilidades.join(', ')}
-                    </p>
-                  )}
-                </div>
-
-                <BotaoDeApagar
-                  acao={desistirCandidatura.bind(null, cand.id)}
-                  pergunta="Tem certeza que deseja desistir desta candidatura?"
-                  enviando="Removendo…"
-                  className="px-3 py-1.5 text-xs"
+            {candidaturas.map((cand) => {
+              const vagaCompleta = cand.vaga ? vagasPorId.get(cand.vaga.id) : undefined;
+              return (
+                <li
+                  key={cand.id}
+                  className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
                 >
-                  Desistir
-                </BotaoDeApagar>
-              </li>
-            ))}
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {cand.vaga ? (
+                        <h3 className="m-0 text-base font-semibold text-principal">
+                          <Link
+                            href={`/vagas/${cand.vaga.id}`}
+                            className="text-principal no-underline hover:underline"
+                          >
+                            {cand.vaga.titulo}
+                          </Link>
+                        </h3>
+                      ) : (
+                        <h3 className="m-0 text-base font-semibold text-suave">
+                          Vaga removida
+                        </h3>
+                      )}
+
+                      {vagaCompleta?.arquivada && (
+                        <span className="rounded-full bg-aviso-fundo px-2 py-0.5 text-[11px] font-medium text-aviso">
+                          Vaga arquivada pela empresa
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="m-0 text-xs text-suave">
+                      {cand.vaga ? `${cand.vaga.empresa} · ` : ''}
+                      {vagaCompleta
+                        ? `${vagaCompleta.area} · ${vagaCompleta.senioridade} · `
+                        : ''}
+                      Enviada em {new Date(cand.enviadaEm).toLocaleDateString('pt-BR')}
+                    </p>
+
+                    {cand.habilidades.length > 0 && (
+                      <p className="m-0 text-xs text-principal">
+                        Habilidades enviadas: {cand.habilidades.join(', ')}
+                      </p>
+                    )}
+                  </div>
+
+                  <BotaoDeApagar
+                    acao={desistirCandidatura.bind(null, cand.id)}
+                    pergunta="Tem certeza que deseja desistir desta candidatura?"
+                    enviando="Removendo…"
+                    className="px-3 py-1.5 text-xs"
+                  >
+                    Desistir
+                  </BotaoDeApagar>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

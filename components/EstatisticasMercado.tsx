@@ -4,11 +4,111 @@ import type { Numeros } from '@/lib/tipos';
 type Props = {
   numeros: Numeros;
   areaSelecionada?: string;
+  senioridadeSelecionada?: string;
 };
 
-export default function EstatisticasMercado({ numeros, areaSelecionada }: Props) {
+type ItemBarra = {
+  chave: string;
+  quantidade: number;
+  ativa: boolean;
+  href: string;
+};
+
+function BlocoDistribuicao({
+  titulo,
+  itens,
+  total,
+}: {
+  titulo: string;
+  itens: ItemBarra[];
+  total: number;
+}) {
+  if (itens.length === 0) return null;
+  const divisor = Math.max(1, total);
+
+  return (
+    <div className="space-y-2.5 rounded-xl border border-borda bg-fundo p-3.5">
+      <h3 className="m-0 text-xs font-semibold uppercase tracking-wide text-suave">
+        {titulo}
+      </h3>
+      <ul className="m-0 list-none space-y-2 p-0">
+        {itens.map((item) => {
+          const percentual = Math.round((item.quantidade / divisor) * 100);
+          return (
+            <li key={item.chave}>
+              <Link
+                href={item.href}
+                aria-current={item.ativa ? 'true' : undefined}
+                className={`group block rounded-lg p-1.5 no-underline transition-colors ${
+                  item.ativa
+                    ? 'bg-destaque-fundo text-destaque'
+                    : 'text-principal hover:bg-superficie'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className={item.ativa ? 'font-bold' : 'font-medium'}>
+                    {item.chave}
+                  </span>
+                  <span className="tabular-nums text-suave">
+                    <strong className={item.ativa ? 'text-destaque' : 'text-principal'}>
+                      {item.quantidade}
+                    </strong>{' '}
+                    ({percentual}%)
+                  </span>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-superficie"
+                >
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      item.ativa ? 'bg-destaque' : 'bg-principal group-hover:bg-destaque'
+                    }`}
+                    style={{ width: `${Math.max(item.quantidade > 0 ? 4 : 0, percentual)}%` }}
+                  />
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export default function EstatisticasMercado({
+  numeros,
+  areaSelecionada,
+  senioridadeSelecionada,
+}: Props) {
   const total = numeros.total;
-  const entradasArea = Object.entries(numeros.porArea);
+
+  const itensArea: ItemBarra[] = Object.entries(numeros.porArea)
+    .sort(([, a], [, b]) => b - a)
+    .map(([area, quantidade]) => {
+      const ativa = areaSelecionada === area;
+      return {
+        chave: area,
+        quantidade,
+        ativa,
+        href: ativa ? '/vagas' : `/vagas?area=${encodeURIComponent(area)}`,
+      };
+    });
+
+  const itensSenioridade: ItemBarra[] = Object.entries(numeros.porSenioridade).map(
+    ([nivel, quantidade]) => {
+      const ativa = senioridadeSelecionada === nivel;
+      return {
+        chave: nivel,
+        quantidade,
+        ativa,
+        href: ativa ? '/vagas' : `/vagas?senioridade=${encodeURIComponent(nivel)}`,
+      };
+    },
+  );
+
+  const percentualIniciante =
+    total > 0 ? Math.round((numeros.aceitamIniciante / total) * 100) : 0;
 
   return (
     <section
@@ -18,46 +118,34 @@ export default function EstatisticasMercado({ numeros, areaSelecionada }: Props)
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <h2 className="m-0 text-base font-bold text-principal">
-            Números do mural
+            Panorama do mural em tempo real
           </h2>
           <p className="m-0 mt-0.5 text-xs text-suave">
-            {total} vagas abertas · {numeros.aceitamIniciante} aceitam iniciantes ·{' '}
-            {numeros.arquivadas} arquivadas
+            Clique em uma área ou senioridade para filtrar as vagas diretamente.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 text-xs text-suave">
-          {Object.entries(numeros.porSenioridade).map(([nivel, qtd]) => (
-            <span
-              key={nivel}
-              className="rounded-lg border border-borda bg-fundo px-2.5 py-1 text-principal"
-            >
-              {nivel}: <strong>{qtd}</strong>
-            </span>
-          ))}
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span className="rounded-full border border-borda bg-fundo px-3 py-1 font-medium text-principal">
+            Abertas: <strong>{total}</strong>
+          </span>
+          <span className="rounded-full bg-sucesso-fundo px-3 py-1 font-medium text-sucesso">
+            Aceitam iniciantes: <strong>{numeros.aceitamIniciante}</strong> ({percentualIniciante}%)
+          </span>
+          <span className="rounded-full border border-borda bg-fundo px-3 py-1 text-suave">
+            Arquivadas: <strong className="text-principal">{numeros.arquivadas}</strong>
+          </span>
         </div>
       </div>
 
-      {entradasArea.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {entradasArea.map(([area, qtd]) => {
-            const ativa = areaSelecionada === area;
-            return (
-              <Link
-                key={area}
-                href={ativa ? '/vagas' : `/vagas?area=${encodeURIComponent(area)}`}
-                className={`rounded-full border px-3 py-1 text-xs no-underline transition-colors ${
-                  ativa
-                    ? 'border-principal bg-principal font-semibold text-fundo'
-                    : 'border-borda bg-fundo text-principal hover:border-borda-campo'
-                }`}
-              >
-                {area}: {qtd}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <BlocoDistribuicao titulo="Distribuição por área" itens={itensArea} total={total} />
+        <BlocoDistribuicao
+          titulo="Distribuição por senioridade"
+          itens={itensSenioridade}
+          total={total}
+        />
+      </div>
     </section>
   );
 }
