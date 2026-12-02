@@ -14,6 +14,7 @@ type Props = {
 };
 
 export default function AbasDaEmpresa({ empresa, vagas, abaInicial = 'sobre' }: Props) {
+  const vagasAbertas = vagas.filter((vaga) => !vaga.arquivada);
   const [aba, setAba] = useState<Aba>(abaInicial);
   const id = useId();
   const refs = useRef<Record<Aba, HTMLButtonElement | null>>({
@@ -46,7 +47,7 @@ export default function AbasDaEmpresa({ empresa, vagas, abaInicial = 'sobre' }: 
       >
         {ABAS.map((nome, indice) => {
           const selecionada = aba === nome;
-          const rotulo = nome === 'sobre' ? 'Sobre a empresa' : `Vagas abertas (${vagas.length})`;
+          const rotulo = nome === 'sobre' ? 'Sobre a empresa' : `Vagas abertas (${vagasAbertas.length})`;
           return (
             <button
               key={nome}
@@ -91,13 +92,13 @@ export default function AbasDaEmpresa({ empresa, vagas, abaInicial = 'sobre' }: 
               </a>
             </p>
           </div>
-        ) : vagas.length === 0 ? (
+        ) : vagasAbertas.length === 0 ? (
           <p className="m-0 py-6 text-center text-sm text-suave">
             Nenhuma vaga aberta nesta empresa no momento.
           </p>
         ) : (
           <ul className="m-0 list-none space-y-3 p-0">
-            {vagas.map((vaga) => (
+            {vagasAbertas.map((vaga) => (
               <li
                 key={vaga.id}
                 className="flex flex-col justify-between gap-3 rounded-xl border border-borda bg-fundo p-4 sm:flex-row sm:items-center"
