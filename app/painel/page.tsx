@@ -227,6 +227,11 @@ export default async function PainelPage() {
 
   const vagasPorId = new Map(todasVagas.map((vaga) => [vaga.id, vaga]));
   const vagasAbertas = todasVagas.filter((vaga) => !vaga.arquivada);
+  const candidaturasEmVagasAbertas = candidaturas.filter((cand) => {
+    if (!cand.vaga) return false;
+    const vagaCompleta = vagasPorId.get(cand.vaga.id);
+    return vagaCompleta ? !vagaCompleta.arquivada : false;
+  }).length;
 
   return (
     <div className="space-y-8">
@@ -256,6 +261,39 @@ export default async function PainelPage() {
           </form>
         </div>
       </div>
+
+      <section aria-label="Resumo do painel" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-borda bg-superficie p-5">
+          <p className="m-0 text-xs font-medium uppercase text-suave">
+            Candidaturas enviadas
+          </p>
+          <p className="m-0 mt-1 text-3xl font-bold text-principal">{candidaturas.length}</p>
+        </div>
+        <div className="rounded-2xl border border-borda bg-superficie p-5">
+          <p className="m-0 text-xs font-medium uppercase text-suave">
+            Em vagas abertas
+          </p>
+          <p className="m-0 mt-1 text-3xl font-bold text-sucesso">
+            {candidaturasEmVagasAbertas}
+          </p>
+        </div>
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-borda bg-destaque-fundo p-5">
+          <div>
+            <p className="m-0 text-xs font-medium uppercase text-destaque">
+              Para quem está começando
+            </p>
+            <p className="m-0 mt-1 text-sm text-principal">
+              Acesse direto as vagas que aceitam iniciante.
+            </p>
+          </div>
+          <Link
+            href="/vagas?iniciante=true"
+            className="inline-flex w-fit items-center rounded-lg bg-acao px-3 py-1.5 text-xs font-semibold text-sobre-acao no-underline hover:opacity-90"
+          >
+            Vagas para iniciante →
+          </Link>
+        </div>
+      </section>
 
       <section className="space-y-4 rounded-2xl border border-borda bg-superficie p-6">
         <h2 className="m-0 text-lg font-bold text-principal">
